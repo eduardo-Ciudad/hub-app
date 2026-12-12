@@ -1,10 +1,11 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { useQuery } from '@tanstack/react-query';
+import DateTimePicker, {
+  type DateTimePickerChangeEvent,
+} from '@react-native-community/datetimepicker';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { request } from '../../src/api/client';
-import { queryClient } from '../../src/api/queryClient';
 import { queryKeys } from '../../src/api/queryKeys';
 import type { TipoTransacao, TransacaoResponse } from '../../src/api/types';
 import {
@@ -31,6 +32,7 @@ import { useTheme } from '../../src/theme/useTheme';
 export default function NovoLancamento() {
   const router = useRouter();
   const params = useLocalSearchParams<{ tipo?: string; id?: string; mes?: string }>();
+  const queryClient = useQueryClient();
   const { colors } = useTheme();
   const toast = useToast();
   const id = typeof params.id === 'string' ? params.id : undefined;
@@ -44,7 +46,7 @@ export default function NovoLancamento() {
       if (found) return found;
     }
     return undefined;
-  }, [id]);
+  }, [id, queryClient]);
   const remote = useQuery({
     queryKey: queryKeys.transacoes(parameterMonth),
     queryFn: () =>
@@ -113,12 +115,11 @@ export default function NovoLancamento() {
       .catch((error) =>
         setGeneralError(error instanceof Error ? error.message : 'Tente novamente.'),
       );
-  const onDateChange = (event: DateTimePickerEvent, selected?: Date) => {
+  const onDateChange = (_event: DateTimePickerChangeEvent, selected: Date) => {
     setShowDate(false);
-    if (event.type === 'set' && selected)
-      setData(
-        `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-${String(selected.getDate()).padStart(2, '0')}`,
-      );
+    setData(
+      `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-${String(selected.getDate()).padStart(2, '0')}`,
+    );
   };
   const missing = Boolean(id && !remote.isPending && !transaction);
   return (
@@ -219,9 +220,8 @@ export default function NovoLancamento() {
               value={new Date(`${data}T12:00:00`)}
               mode="date"
               maximumDate={new Date()}
-              onChange={onDateChange}
-              {...({ onValueChange: onDateChange } as unknown as Record<string, unknown>)}
-              onTouchCancel={() => setShowDate(false)}
+              onValueChange={onDateChange}
+              onDismiss={() => setShowDate(false)}
             />
           )}
           {generalError && (

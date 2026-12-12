@@ -13,6 +13,14 @@ import { lancamentoNovo } from '../src/navigation/routes';
 
 const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
+const testClients: QueryClient[] = [];
+
+function createClient() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  testClients.push(client);
+  return client;
+}
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn() }),
   useLocalSearchParams: () => mockParams,
@@ -89,8 +97,13 @@ beforeEach(() => {
   installFinanceFetch();
 });
 
+afterEach(() => {
+  testClients.forEach((client) => client.clear());
+  testClients.length = 0;
+});
+
 test('Mostra saldo total, resumo do mês com + e − e a lista agrupada por data, dia mais recente primeiro', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Saldo total')).toBeTruthy());
   expect(view.getByText('R$ 100,00')).toBeTruthy();
@@ -103,7 +116,7 @@ test('Mostra saldo total, resumo do mês com + e − e a lista agrupada por data
 });
 
 test('Tocar Mês anterior refaz resumo e transações com ?mes=2026-11; Próximo mês fica desabilitado no mês atual', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Saldo total')).toBeTruthy());
   expect(view.getByRole('button', { name: /Próximo mês/ }).props.accessibilityState.disabled).toBe(
@@ -124,7 +137,7 @@ test('Tocar Mês anterior refaz resumo e transações com ?mes=2026-11; Próximo
 
 test('Mostra Nenhum lançamento em dezembro de 2026 e Lançar agora chama push com lancamentoNovo', async () => {
   installFinanceFetch([]);
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Nenhum lançamento em dezembro de 2026')).toBeTruthy());
   await fireEvent.press(view.getByText('Lançar agora'));
@@ -143,7 +156,7 @@ test('Erro mostra ErrorCard com Tentar de novo e refaz o fetch', async () => {
       return response([]);
     });
   globalThis.fetch = fetchMock;
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getAllByText('Tentar de novo').length).toBeGreaterThan(0));
   await fireEvent.press(view.getAllByText('Tentar de novo')[0]);
@@ -151,7 +164,7 @@ test('Erro mostra ErrorCard com Tentar de novo e refaz o fetch', async () => {
 });
 
 test('Tocar um lançamento faz push com id e mes', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Freela')).toBeTruthy());
   await fireEvent.press(view.getByText('Freela'));
@@ -159,7 +172,7 @@ test('Tocar um lançamento faz push com id e mes', async () => {
 });
 
 test('Novo: digitar 1234 mostra 12,34 e Salvar faz POST de saída com descrição e hoje', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await fireEvent.changeText(view.getByLabelText('Valor'), '1234');
   await fireEvent.changeText(view.getByLabelText('Descrição'), 'Mercado');
@@ -180,7 +193,7 @@ test('Novo: digitar 1234 mostra 12,34 e Salvar faz POST de saída com descriçã
 });
 
 test('Entrada mostra prefixo + R$ e faz POST com tipo ENTRADA', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await fireEvent.press(view.getByText('Entrada'));
   expect(view.getByText('+ R$')).toBeTruthy();
@@ -195,7 +208,7 @@ test('Entrada mostra prefixo + R$ e faz POST com tipo ENTRADA', async () => {
 });
 
 test('Salvar com valor zero e descrição vazia mostra os dois erros e não chama fetch', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await fireEvent.press(view.getByText('Salvar'));
   expect(view.getByText('Informe um valor maior que zero.')).toBeTruthy();
@@ -204,7 +217,7 @@ test('Salvar com valor zero e descrição vazia mostra os dois erros e não cham
 });
 
 test('Edição com transação no cache preenche campos, faz PUT e ao mudar mês invalida os dois meses', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   client.setQueryData(queryKeys.transacoes('2026-12'), [
     transaction('1', 'SAIDA', '2026-12-12', 'Conta', 12.34),
   ]);
@@ -233,7 +246,7 @@ test('Edição com transação no cache preenche campos, faz PUT e ao mudar mês
 
 test('Edição sem cache busca ?mes= do parâmetro e id inexistente mostra Lançamento não encontrado', async () => {
   mockParams = { id: 'missing', mes: '2026-11' };
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Lançamento não encontrado')).toBeTruthy());
   expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -243,7 +256,7 @@ test('Edição sem cache busca ?mes= do parâmetro e id inexistente mostra Lanç
 });
 
 test('Excluir abre a confirmação e só depois faz DELETE', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   client.setQueryData(queryKeys.transacoes('2026-12'), [
     transaction('1', 'SAIDA', '2026-12-12', 'Conta', 12.34),
   ]);
@@ -274,7 +287,7 @@ test('400 mostra detail no alerta dentro do Sheet e campos.descricao no campo', 
       );
     return response({});
   }) as jest.Mock;
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await fireEvent.changeText(view.getByLabelText('Valor'), '1234');
   await fireEvent.changeText(view.getByLabelText('Descrição'), 'x');
@@ -284,7 +297,7 @@ test('400 mostra detail no alerta dentro do Sheet e campos.descricao no campo', 
 });
 
 test('Criar invalida saldo, resumo, transações do mês e feed', async () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createClient();
   const clientInvalidate = jest.spyOn(client, 'invalidateQueries');
   const view = await render(<NovoLancamento />, { wrapper: createWrapper(client) });
   await fireEvent.changeText(view.getByLabelText('Valor'), '1234');
