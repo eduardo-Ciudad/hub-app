@@ -1,17 +1,18 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Button } from './Button';
 import { Card } from './Card';
 import { Icon } from './Icon';
-import { Text } from './Text';
-import { Button } from './Button';
 import { spacing, rgbaFromHex } from '../theme/tokens';
+import { Text } from './Text';
 import { useTheme } from '../theme/useTheme';
+
 export function ErrorCard({
-  title = 'Não deu para carregar a rotina',
+  title,
   detail,
   onRetry,
 }: {
-  title?: string;
+  title: string;
   detail?: string;
   onRetry: () => void;
 }) {
@@ -37,6 +38,7 @@ export function ErrorCard({
     </Card>
   );
 }
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing[3] },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

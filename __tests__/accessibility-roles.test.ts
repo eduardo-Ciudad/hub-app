@@ -1,6 +1,5 @@
-declare const require: (moduleName: string) => any;
-const fs: any = require('fs');
-const path: any = require('path');
+import fs from 'fs';
+import path from 'path';
 
 const validRoles = new Set([
   'none',
@@ -36,7 +35,7 @@ const validRoles = new Set([
 ]);
 
 function tsxFiles(directory: string): string[] {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry: any) => {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? tsxFiles(full) : full.endsWith('.tsx') ? [full] : [];
   });

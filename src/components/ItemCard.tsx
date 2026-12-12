@@ -31,6 +31,8 @@ export function ItemCard({
   onLongPress,
   selected: isSelected = false,
   value,
+  valueText,
+  valueTone,
   hora,
 }: {
   category: Category;
@@ -45,6 +47,8 @@ export function ItemCard({
   onLongPress?: () => void;
   selected?: boolean;
   value?: number;
+  valueText?: string;
+  valueTone?: 'in' | 'out' | 'default';
   hora?: string;
 }) {
   const { colors } = useTheme();
@@ -127,6 +131,7 @@ export function ItemCard({
         <View
           style={[
             styles.actionCircle,
+            { borderColor: colors.text.tertiary },
             action === 'feito' && { backgroundColor: colors.accent, borderColor: colors.accent },
           ]}
           accessible
@@ -148,14 +153,19 @@ export function ItemCard({
           variant="bodyStrong"
           style={{
             color:
-              category === 'ENTRADA'
+              valueTone === 'in' || (!valueTone && category === 'ENTRADA')
                 ? colors.finance.in
-                : category === 'SAIDA'
+                : valueTone === 'out' || (!valueTone && category === 'SAIDA')
                   ? colors.finance.out
                   : colors.text.primary,
           }}
         >
-          {formatMoney(value ?? 0)}
+          {valueText ??
+            (value !== undefined
+              ? formatMoney(value, {
+                  sign: category === 'ENTRADA' || category === 'SAIDA',
+                })
+              : '')}
         </Text>
       ) : action === 'hora' ? (
         <Text variant="label" tone="secondary" style={styles.tabular}>
@@ -194,7 +204,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 2,
-    borderColor: '#869795',
+    borderColor: undefined,
     alignItems: 'center',
     justifyContent: 'center',
   },

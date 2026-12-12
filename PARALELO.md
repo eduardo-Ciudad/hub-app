@@ -15,6 +15,8 @@ Rotas tipadas:
 - `sessaoNova({ modulo?, compromissoId?, titulo? })`
 - `sessaoCronometro({ tipo, compromissoId?, titulo? })`
 - `sessaoSalvar()`
-- `lancamentoNovo({ tipo?, id? })`
+- `lancamentoNovo({ tipo?, id?, mes? })`
+
+API adicional do `ItemCard`: a ação `valor` aceita `valueText` (texto já formatado) e `valueTone` (`in`, `out` ou `default`); `valueText` tem prioridade sobre `value`. `ErrorCard` exige `title`, além de `detail` e `onRetry`.
 
 Os retornos são URLs próprias para `router.push`. As telas de sessão são modais; lançamento é `transparentModal`.
