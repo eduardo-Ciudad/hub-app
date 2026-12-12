@@ -3,7 +3,7 @@ const moneyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', curre
 export function formatMoney(valor: number, options: { sign?: boolean } = {}) {
   const cents = Math.round(valor * 100);
   const abs = Math.abs(cents) / 100;
-  const money = moneyFormatter.format(abs);
+  const money = moneyFormatter.format(abs).replace(/\u00a0/g, ' ');
   if (!options.sign) return cents < 0 ? `−${money}` : money;
   return `${cents < 0 ? '−' : '+'} ${money}`;
 }

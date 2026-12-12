@@ -13,6 +13,7 @@ export function Button({
   loading = false,
   color,
   accessibilityLabel,
+  style,
 }: {
   label: string;
   variant?: 'primary' | 'ghost' | 'text';
@@ -22,6 +23,7 @@ export function Button({
   loading?: boolean;
   color?: string;
   accessibilityLabel?: string;
+  style?: object;
 }) {
   const { colors } = useTheme();
   const bg =
@@ -43,6 +45,7 @@ export function Button({
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         variant === 'text' && styles.textButton,
+        style,
       ]}
     >
       {loading ? (

@@ -4,6 +4,7 @@ import { currentMonth, formatMonth, addMonths } from '../lib/dates';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 import { spacing } from '../theme/tokens';
+
 export function MonthSwitcher({
   month,
   onChange,
@@ -29,6 +30,7 @@ export function MonthSwitcher({
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
