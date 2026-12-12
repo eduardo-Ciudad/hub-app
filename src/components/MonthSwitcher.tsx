@@ -25,7 +25,7 @@ export function MonthSwitcher({
         accessibilityLabel={current ? 'Próximo mês, indisponível' : 'Próximo mês'}
         onPress={() => onChange(addMonths(month, 1))}
         disabled={current}
-      />{' '}
+      />
     </View>
   );
 }
