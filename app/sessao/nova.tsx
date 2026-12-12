@@ -23,7 +23,7 @@ export default function NovaSessao() {
   const selectedTipo = allowed.some((item) => item.tipo === tipo) ? tipo : allowed[0]?.tipo;
 
   useEffect(() => {
-    if (!active.session) return;
+    if (!active.hydrated || !active.session) return;
     router.replace(
       sessaoCronometro({
         tipo: active.session.tipo,
@@ -31,9 +31,9 @@ export default function NovaSessao() {
         titulo: active.session.titulo,
       }),
     );
-  }, [active.session, router]);
+  }, [active.hydrated, active.session, router]);
 
-  if (active.session) return null;
+  if (!active.hydrated || active.session) return null;
 
   return (
     <Screen

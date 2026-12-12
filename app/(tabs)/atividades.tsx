@@ -35,39 +35,6 @@ import { useTheme } from '../../src/theme/useTheme';
 
 type Filter = 'ALL' | Modulo;
 
-/* function SessionMonthSwitcher({
-  month,
-  onChange,
-}: {
-  month: string;
-  onChange: (month: string) => void;
-}) {
-  const current = month === currentMonth();
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-      }}
-    >
-      <IconButton
-        name="chevron-left"
-        accessibilityLabel="Mês anterior"
-        onPress={() => onChange(addMonths(month, -1))}
-      />
-      <Text variant="bodyStrong">{formatMonth(month)}</Text>
-      <IconButton
-        name="chevron-right"
-        accessibilityLabel={current ? 'Próximo mês, indisponível' : 'Próximo mês'}
-        onPress={() => onChange(addMonths(month, 1))}
-        disabled={current}
-      />
-    </View>
-  );
-} */
-
 export default function ActivitiesScreen() {
   const router = useRouter();
   const toast = useToast();

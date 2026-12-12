@@ -125,7 +125,9 @@ test('filtro Estudo refaz consultas com modulo=ESTUDO', async () => {
   await act(async () => fireEvent.press(view.getByRole('tab', { name: 'Estudo' })));
   await waitFor(() =>
     expect(
-      (globalThis.fetch as jest.Mock).mock.calls.some(([url]) => String(url).includes('modulo=ESTUDO')),
+      (globalThis.fetch as jest.Mock).mock.calls.some(([url]) =>
+        String(url).includes('modulo=ESTUDO'),
+      ),
     ).toBe(true),
   );
 });
@@ -135,7 +137,9 @@ test('mês anterior refaz consultas com mes=2026-11', async () => {
   await act(async () => fireEvent.press(view.getByLabelText(/anterior/i)));
   await waitFor(() =>
     expect(
-      (globalThis.fetch as jest.Mock).mock.calls.some(([url]) => String(url).includes('mes=2026-11')),
+      (globalThis.fetch as jest.Mock).mock.calls.some(([url]) =>
+        String(url).includes('mes=2026-11'),
+      ),
     ).toBe(true),
   );
 });

@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Circle, Svg } from 'react-native-svg';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -27,27 +27,10 @@ const WARNING_SECONDS = 11.5 * 60 * 60;
 
 export default function Cronometro() {
   const router = useRouter();
-  const params = useLocalSearchParams<{
-    tipo?: string;
-    compromissoId?: string;
-    titulo?: string;
-  }>();
   const active = useActiveSession();
   const { colors } = useTheme();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   useKeepAwake();
-
-  const { session: activeSession, start } = active;
-
-  useEffect(() => {
-    if (!activeSession && params.tipo) {
-      void start({
-        tipo: params.tipo as never,
-        compromissoId: params.compromissoId,
-        titulo: params.titulo,
-      });
-    }
-  }, [activeSession, params.compromissoId, params.tipo, params.titulo, start]);
 
   const commitmentTime = useMemo(() => {
     if (!active.session?.compromissoId) return undefined;
@@ -56,7 +39,7 @@ export default function Cronometro() {
     return commitment?.horario?.slice(0, 5);
   }, [active.session]);
 
-  if (!active.session) return null;
+  if (!active.hydrated || !active.session) return null;
 
   const session = active.session;
   const paused = session.status === 'paused';

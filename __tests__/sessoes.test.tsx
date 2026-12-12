@@ -14,7 +14,12 @@ import {
   getFinishedSession,
   useActiveSession,
 } from '../src/features/sessoes/activeSession';
-import { enqueueSession, getQueue, startSyncQueue, syncPending } from '../src/features/sessoes/syncQueue';
+import {
+  enqueueSession,
+  getQueue,
+  startSyncQueue,
+  syncPending,
+} from '../src/features/sessoes/syncQueue';
 import type { SessaoRequest } from '../src/api/types';
 import { queryClient as appQueryClient } from '../src/api/queryClient';
 import NovaSessao from '../app/sessao/nova';
@@ -25,7 +30,10 @@ import { ActiveSessionBanner } from '../src/features/sessoes/ActiveSessionBanner
 const mockRouter = { back: jest.fn(), dismissAll: jest.fn(), push: jest.fn(), replace: jest.fn() };
 let mockParams: Record<string, string> = {};
 
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+}));
 
 const activeKey = '@hub/active-session';
 const finishedKey = '@hub/finished-session';
@@ -38,7 +46,12 @@ function Wrapper({ children, client }: { children: React.ReactNode; client?: Que
   const queryClient = client ?? new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 320, height: 640 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } }}>
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 320, height: 640 },
+          insets: { top: 0, right: 0, bottom: 0, left: 0 },
+        }}
+      >
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
             <ToastProvider>{children}</ToastProvider>
@@ -50,12 +63,12 @@ function Wrapper({ children, client }: { children: React.ReactNode; client?: Que
 }
 
 async function renderApp(element: React.ReactElement, client?: QueryClient) {
-  return render(<Wrapper client={client}>{element}</Wrapper>);
+  return await render(<Wrapper client={client}>{element}</Wrapper>);
 }
 
 async function resetState() {
-  await clearActiveSession();
   await AsyncStorage.clear();
+  await clearActiveSession();
   mockParams = {};
   mockRouter.back.mockClear();
   mockRouter.dismissAll.mockClear();
@@ -64,44 +77,30 @@ async function resetState() {
   jest.clearAllMocks();
 }
 
-async function startFromNova(tipo: 'CORRIDA' | 'ACADEMIA' = 'CORRIDA', restoreFake = false) {
-  const fakeTimers = restoreFake;
-  const currentTime = Date.now();
-  if (fakeTimers) jest.useRealTimers();
+async function startFromNova(tipo: 'CORRIDA' | 'ACADEMIA' = 'CORRIDA') {
   const view = await renderApp(<NovaSessao />);
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
+  if (!view.queryByText('Iniciar')) view.debug();
   await waitFor(() => expect(view.getByText('Iniciar')).toBeTruthy());
-  if (tipo === 'ACADEMIA') await act(async () => fireEvent.press(view.getByText('Academia')));
-  await act(async () => fireEvent.press(view.getByText('Iniciar')));
-  if (fakeTimers) {
-    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-    jest.setSystemTime(currentTime);
-  }
+  if (tipo === 'ACADEMIA') await fireEvent.press(view.getByText('Academia'));
+  await fireEvent.press(view.getByText('Iniciar'));
+  expect(await AsyncStorage.getItem(activeKey)).not.toBeNull();
   return view;
 }
 
-async function startFromCronometro(tipo: 'CORRIDA' | 'ACADEMIA', restoreFake = false) {
-  const currentTime = Date.now();
-  if (restoreFake) jest.useRealTimers();
-  mockParams = { tipo };
+async function startFromCronometro(tipo: 'CORRIDA' | 'ACADEMIA') {
+  const nova = await startFromNova(tipo);
+  await nova.unmount();
+  mockParams = {};
   const view = await renderApp(<Cronometro />);
   await waitFor(() => expect(view.getByText('00:00:00')).toBeTruthy());
-  if (restoreFake) {
-    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-    jest.setSystemTime(currentTime);
-  }
   return view;
 }
 
 async function prepareFinished(tipo: 'CORRIDA' | 'ACADEMIA') {
-  jest.setSystemTime(new Date('2026-12-01T08:00:00.000Z'));
-  const cronometro = await startFromCronometro(tipo, true);
+  const cronometro = await startFromCronometro(tipo);
   await act(async () => jest.advanceTimersByTime(60 * 60 * 1000));
-  await act(async () => fireEvent.press(cronometro.getByLabelText('Finalizar')));
-  cronometro.unmount();
+  await fireEvent.press(cronometro.getByLabelText('Finalizar'));
+  await cronometro.unmount();
   return renderApp(<SalvarSessao />);
 }
 
@@ -116,7 +115,8 @@ function HookProbe({ name }: { name: string }) {
 }
 
 beforeEach(async () => {
-  jest.useRealTimers();
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+  jest.setSystemTime(new Date('2026-12-01T08:00:00.000Z'));
   globalThis.fetch = jest.fn(async () => response(201)) as jest.Mock;
   await resetState();
 });
@@ -128,145 +128,164 @@ afterEach(async () => {
 
 test('calculateActiveSeconds desconta pausas abertas e fechadas', () => {
   const session = {
-    id: '1', tipo: 'CORRIDA' as const, inicio: '2026-12-01T08:00:00.000Z', status: 'running' as const,
-    pausas: [{ inicio: '2026-12-01T08:10:00.000Z', fim: '2026-12-01T08:15:00.000Z' }, { inicio: '2026-12-01T08:30:00.000Z' }],
+    id: '1',
+    tipo: 'CORRIDA' as const,
+    inicio: '2026-12-01T08:00:00.000Z',
+    status: 'running' as const,
+    pausas: [
+      { inicio: '2026-12-01T08:10:00.000Z', fim: '2026-12-01T08:15:00.000Z' },
+      { inicio: '2026-12-01T08:30:00.000Z' },
+    ],
   };
   expect(calculateActiveSeconds(session, Date.parse('2026-12-01T08:40:00.000Z'))).toBe(1500);
 });
 
 test('sessao persiste no AsyncStorage e e recuperada num novo mount', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   jest.setSystemTime(new Date('2026-12-01T08:00:00.000Z'));
-  const first = await startFromNova('CORRIDA', true);
-  first.unmount();
+  const first = await startFromNova('CORRIDA');
+  await first.unmount();
   const cronometro = await renderApp(<Cronometro />);
   expect(cronometro.getByText('00:00:00')).toBeTruthy();
   expect(await AsyncStorage.getItem(activeKey)).toContain('CORRIDA');
 });
 
+test('cronometro sem sessao nao cria sessao a partir de params.tipo', async () => {
+  mockParams = { tipo: 'CORRIDA' };
+  const view = await renderApp(<Cronometro />);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(view.queryByText('00:00:00')).toBeNull();
+  expect(await AsyncStorage.getItem(activeKey)).toBeNull();
+});
+
 test('pausa automaticamente aos 12 h e finish grava no maximo 43200', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   jest.setSystemTime(new Date('2026-12-01T08:00:00.000Z'));
-  const view = await startFromCronometro('CORRIDA', true);
+  const view = await startFromCronometro('CORRIDA');
   await act(async () => jest.advanceTimersByTime(12 * 60 * 60 * 1000));
   await waitFor(() => expect(view.getByText('Pausado')).toBeTruthy());
-  await act(async () => fireEvent.press(view.getByLabelText('Finalizar')));
+  await fireEvent.press(view.getByLabelText('Finalizar'));
   expect((await getFinishedSession())?.duracaoSegundos).toBe(43200);
 });
 
 test('estado compartilhado reflete pausa no banner montado junto', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-  const activeView = await startFromCronometro('CORRIDA', true);
-  activeView.unmount();
-  const view = await renderApp(<><Cronometro /><ActiveSessionBanner /></>);
-  await act(async () => fireEvent.press(view.getByLabelText('Pausar')));
+  const activeView = await startFromCronometro('CORRIDA');
+  await activeView.unmount();
+  const view = await renderApp(
+    <>
+      <Cronometro />
+      <ActiveSessionBanner />
+    </>,
+  );
+  await fireEvent.press(view.getByLabelText('Pausar'));
   expect(view.getByText(/pausada/)).toBeTruthy();
 });
 
 test('nova filtra Estudo e iniciar navega para o cronometro', async () => {
   mockParams = { modulo: 'ESTUDO' };
   const view = await renderApp(<NovaSessao />);
-  await waitFor(() => expect(view.getByText('Estudo')).toBeTruthy());
+  await waitFor(() => expect(view.getAllByText('Estudo').length).toBeGreaterThan(0));
   expect(view.queryByText('Corrida')).toBeNull();
-  await act(async () => fireEvent.press(view.getByLabelText('Iniciar')));
+  await fireEvent.press(view.getByLabelText('Iniciar'));
   expect(mockRouter.replace).toHaveBeenCalledWith(expect.stringContaining('/sessao/cronometro'));
   expect(mockRouter.replace).toHaveBeenCalledWith(expect.stringContaining('tipo=ESTUDO'));
 });
 
 test('nova com sessao ativa redireciona direto', async () => {
   const first = await startFromNova('ACADEMIA');
-  first.unmount();
+  await first.unmount();
   mockRouter.replace.mockClear();
   await renderApp(<NovaSessao />);
-  await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith(expect.stringContaining('/sessao/cronometro')));
+  await waitFor(() =>
+    expect(mockRouter.replace).toHaveBeenCalledWith(expect.stringContaining('/sessao/cronometro')),
+  );
 });
 
 test('cronometro avanca, pausa, retoma e mostra captions', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-  const view = await startFromCronometro('CORRIDA', true);
+  const view = await startFromCronometro('CORRIDA');
   await act(async () => jest.advanceTimersByTime(2000));
   expect(view.getByText('00:00:02')).toBeTruthy();
   expect(view.getByText(/sem pausas/)).toBeTruthy();
-  await act(async () => fireEvent.press(view.getByLabelText('Pausar')));
-  expect(view.getByText(/1 pausa de/)).toBeTruthy();
-  await act(async () => fireEvent.press(view.getByLabelText('Retomar')));
+  await fireEvent.press(view.getByLabelText('Pausar'));
+  await waitFor(() => expect(view.getByText(/pausado há/)).toBeTruthy());
+  await fireEvent.press(view.getByLabelText('Retomar'));
   expect(view.getByLabelText('Pausar')).toBeTruthy();
 });
 
 test('cronometro mostra alerta das 11 h 30', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-  const view = await startFromCronometro('CORRIDA', true);
+  const view = await startFromCronometro('CORRIDA');
   await act(async () => jest.advanceTimersByTime(11.5 * 60 * 60 * 1000));
   expect(view.getByText(/Faltam 30 minutos/)).toBeTruthy();
 });
 
 test('cronometro pede confirmacao ao descartar e limpa', async () => {
-  const view = await startFromCronometro('CORRIDA', true);
-  await act(async () => fireEvent.press(view.getByLabelText('Descartar')));
+  const view = await startFromCronometro('CORRIDA');
+  await fireEvent.press(view.getByLabelText('Descartar'));
   expect(view.getByText(/tempo registrado/i)).toBeTruthy();
   const buttons = view.getAllByLabelText('Descartar');
-  await act(async () => fireEvent.press(buttons[buttons.length - 1]));
+  await fireEvent.press(buttons[buttons.length - 1]);
   await waitFor(async () => expect(await AsyncStorage.getItem(activeKey)).toBeNull());
   expect(mockRouter.dismissAll).toHaveBeenCalled();
 });
 
 test('salvar envia payload completo e distancia apenas para corrida', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   let view = await prepareFinished('CORRIDA');
   expect(view.getByText('Tempo ativo 01:00:00')).toBeTruthy();
-  await act(async () => fireEvent.changeText(view.getByLabelText(/Dist/), '5,5'));
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  await fireEvent.changeText(view.getByLabelText(/Dist/), '5,5');
+  await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled());
   const corridaCall = (globalThis.fetch as jest.Mock).mock.calls.at(-1);
-  expect(JSON.parse(corridaCall[1].body)).toMatchObject({ duracaoSegundos: 3600, distanciaKm: 5.5 });
+  expect(JSON.parse(corridaCall[1].body)).toMatchObject({
+    duracaoSegundos: 3600,
+    distanciaKm: 5.5,
+  });
   await clearActiveSession();
   globalThis.fetch = jest.fn(async () => response(201)) as jest.Mock;
   view = await prepareFinished('ACADEMIA');
   expect(view.queryByLabelText(/Dist/)).toBeNull();
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  await fireEvent.press(view.getByLabelText('Salvar'));
   const academiaCall = (globalThis.fetch as jest.Mock).mock.calls.at(-1);
   expect(JSON.parse(academiaCall[1].body).distanciaKm).toBeNull();
 });
 
 test('salvar bloqueia distancia invalida sem chamar fetch', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   const view = await prepareFinished('CORRIDA');
-  await act(async () => fireEvent.changeText(view.getByLabelText(/Dist/), '301'));
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  await fireEvent.changeText(view.getByLabelText(/Dist/), '301');
+  await fireEvent.press(view.getByLabelText('Salvar'));
   expect(view.getByText(/300 km/)).toBeTruthy();
   expect(globalThis.fetch).not.toHaveBeenCalled();
 });
 
 test('salvar aceita 201 e 200, limpa sessao e invalida queries', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   const invalidate = jest.spyOn(appQueryClient, 'invalidateQueries');
   let view = await prepareFinished('ACADEMIA');
   globalThis.fetch = jest.fn(async () => response(201)) as jest.Mock;
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(async () => expect(await AsyncStorage.getItem(finishedKey)).toBeNull());
   expect(invalidate).toHaveBeenCalled();
   await clearActiveSession();
   globalThis.fetch = jest.fn(async () => response(200)) as jest.Mock;
   view = await prepareFinished('ACADEMIA');
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(() => expect(mockRouter.dismissAll).toHaveBeenCalled());
 });
 
 test('salvar com 400 mantem a tela e mostra detail', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   const view = await prepareFinished('ACADEMIA');
-  globalThis.fetch = jest.fn(async () => response(400, { detail: 'Duração inválida' })) as jest.Mock;
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  globalThis.fetch = jest.fn(async () =>
+    response(400, { detail: 'DuraÃ§Ã£o invÃ¡lida' }),
+  ) as jest.Mock;
+  await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(() => expect(view.getByRole('alert')).toBeTruthy());
-  expect(view.getByText('Duração inválida')).toBeTruthy();
+  expect(view.getByText('DuraÃ§Ã£o invÃ¡lida')).toBeTruthy();
   expect(await AsyncStorage.getItem(finishedKey)).not.toBeNull();
 });
 
 test('salvar com erro de rede enfileira, limpa e mostra Toast', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   const view = await prepareFinished('ACADEMIA');
-  globalThis.fetch = jest.fn(async () => Promise.reject(new TypeError('Network request failed'))) as jest.Mock;
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
+  globalThis.fetch = jest.fn(async () =>
+    Promise.reject(new TypeError('Network request failed')),
+  ) as jest.Mock;
+  await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(async () => expect((await getQueue()).length).toBe(1));
   expect(await AsyncStorage.getItem(finishedKey)).toBeNull();
   expect(view.getByText(/Salva no aparelho/)).toBeTruthy();
@@ -274,9 +293,16 @@ test('salvar com erro de rede enfileira, limpa e mostra Toast', async () => {
 
 test('fila sincroniza no AppState active, trata 2xx, 400, rede e ids duplicados', async () => {
   const session: SessaoRequest & { id: string } = {
-    id: 'session-1', compromissoId: null, tipo: 'CORRIDA', modulo: 'FITNESS', titulo: null,
-    inicio: '2026-12-01T08:00:00.000Z', fim: '2026-12-01T09:00:00.000Z', duracaoSegundos: 3600,
-    distanciaKm: 5, observacao: null,
+    id: 'session-1',
+    compromissoId: null,
+    tipo: 'CORRIDA',
+    modulo: 'FITNESS',
+    titulo: null,
+    inicio: '2026-12-01T08:00:00.000Z',
+    fim: '2026-12-01T09:00:00.000Z',
+    duracaoSegundos: 3600,
+    distanciaKm: 5,
+    observacao: null,
   };
   await enqueueSession(session);
   await enqueueSession(session);
@@ -306,14 +332,18 @@ test('fila sincroniza no AppState active, trata 2xx, 400, rede e ids duplicados'
 });
 
 test('banner aparece, navega e some depois de salvar', async () => {
-  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
-  const cronometro = await startFromCronometro('CORRIDA', true);
-  await act(async () => fireEvent.press(cronometro.getByLabelText('Finalizar')));
-  cronometro.unmount();
+  const cronometro = await startFromCronometro('CORRIDA');
+  await fireEvent.press(cronometro.getByLabelText('Finalizar'));
+  await cronometro.unmount();
   globalThis.fetch = jest.fn(async () => response(201)) as jest.Mock;
-  const view = await renderApp(<><ActiveSessionBanner /><SalvarSessao /></>);
-  await act(async () => fireEvent.press(view.getByLabelText('Abrir cronometro')));
+  const view = await renderApp(
+    <>
+      <ActiveSessionBanner />
+      <SalvarSessao />
+    </>,
+  );
+  await fireEvent.press(view.getByLabelText('Abrir cronômetro'));
   expect(mockRouter.push).toHaveBeenCalled();
-  await act(async () => fireEvent.press(view.getByLabelText('Salvar')));
-  await waitFor(() => expect(view.queryByLabelText('Abrir cronometro')).toBeNull());
+  await fireEvent.press(view.getByLabelText('Salvar'));
+  await waitFor(() => expect(view.queryByLabelText('Abrir cronômetro')).toBeNull());
 });

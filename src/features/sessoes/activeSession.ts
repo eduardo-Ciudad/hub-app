@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { TipoSessao, UUID } from '../../api/types';
-import { getPendingCount, syncPending } from './syncQueue';
+import { getPendingCount } from './syncQueue';
 
 const ACTIVE_KEY = '@hub/active-session';
 const FINISHED_KEY = '@hub/finished-session';
@@ -28,10 +28,11 @@ type StoreSnapshot = {
   session: ActiveSession | null;
   activeSeconds: number;
   pendingSync: number;
+  hydrated: boolean;
 };
 
 const listeners = new Set<() => void>();
-let snapshot: StoreSnapshot = { session: null, activeSeconds: 0, pendingSync: 0 };
+let snapshot: StoreSnapshot = { session: null, activeSeconds: 0, pendingSync: 0, hydrated: false };
 let hydration: Promise<void> | null = null;
 let hydrationGeneration = 0;
 let ticker: ReturnType<typeof setInterval> | null = null;
@@ -114,6 +115,7 @@ async function hydrate() {
     session,
     activeSeconds: session ? cappedActiveSeconds(session) : 0,
     pendingSync,
+    hydrated: true,
   };
   notify();
   updateTicker();
@@ -145,10 +147,13 @@ export async function getFinishedSession() {
 
 export async function clearActiveSession() {
   hydrationGeneration += 1;
-  hydration = null;
   stopTicker();
-  await Promise.all([AsyncStorage.removeItem(ACTIVE_KEY), AsyncStorage.removeItem(FINISHED_KEY)]);
-  setSnapshot({ session: null, activeSeconds: 0 });
+  hydration = Promise.all([
+    AsyncStorage.removeItem(ACTIVE_KEY),
+    AsyncStorage.removeItem(FINISHED_KEY),
+  ]).then(() => undefined);
+  await hydration;
+  setSnapshot({ session: null, activeSeconds: 0, hydrated: true });
 }
 
 export async function clear() {
@@ -233,8 +238,6 @@ export function useActiveSession() {
 
   useEffect(() => {
     void ensureHydrated();
-    const sync = setInterval(() => void syncPending().then(updatePendingCount), 60_000);
-    return () => clearInterval(sync);
   }, []);
 
   const start = useCallback(
@@ -267,6 +270,7 @@ export function useActiveSession() {
     finish,
     discard,
     pendingSync: state.pendingSync,
+    hydrated: state.hydrated,
     reload,
   };
 }
