@@ -3,7 +3,16 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme/useTheme';
 import { rgbaFromHex, spacing } from '../../src/theme/tokens';
-import { Button, Icon, ItemCard, Screen, ScreenTitle, Text } from '../../src/components';
+import {
+  Button,
+  ErrorCard,
+  Icon,
+  ItemCard,
+  Screen,
+  ScreenTitle,
+  Skeleton,
+  Text,
+} from '../../src/components';
 import {
   useCompromissos,
   useRefeicoes,
@@ -156,14 +165,12 @@ function ListState({
   children: React.ReactNode;
 }) {
   const { colors } = useTheme();
-  if (loading)
-    return (
-      <View style={styles.skeleton}>
-        <View style={[styles.skeletonCard, { backgroundColor: colors.glass.subtle }]} />
-        <View style={[styles.skeletonCard, { backgroundColor: colors.glass.subtle }]} />
-      </View>
-    );
-  if (error)
+  if (loading) return <Skeleton count={2} />;
+  if (error) return <ErrorCard detail={error.message} onRetry={retry} />;
+  /*
+    The error card above is intentionally shared with the other modules.
+  */
+  if (error && false)
     return (
       <View style={[styles.error, { backgroundColor: colors.glass.base }]}>
         <View
@@ -176,7 +183,7 @@ function ListState({
         </View>
         <Text variant="bodyStrong">Não deu para carregar a rotina</Text>
         <Text variant="caption" tone="secondary">
-          {error.message}
+          {error?.message}
         </Text>
         <Button label="Tentar de novo" variant="ghost" onPress={retry} />
       </View>

@@ -1,2 +1,3 @@
-import React from 'react';
-export function ActiveSessionBanner() { return null; }
+export function ActiveSessionBanner() {
+  return null;
+}

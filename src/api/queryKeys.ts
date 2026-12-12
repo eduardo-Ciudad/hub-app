@@ -9,8 +9,4 @@ export const queryKeys = {
   resumoSessoes: (mes: string, modulo: string) => ['sessoes', 'resumo', mes, modulo] as const,
 };
 
-export const {
-  feed: feedKey,
-  compromissos: compromissosKey,
-  refeicoes: refeicoesKey,
-} = queryKeys;
+export const { feed: feedKey, compromissos: compromissosKey, refeicoes: refeicoesKey } = queryKeys;

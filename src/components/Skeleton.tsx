@@ -7,6 +7,15 @@ export function Skeleton({ count = 1, height = 76 }: { count?: number; height?: 
   const { colors } = useTheme();
   const delayed = useDelayedFlag(300);
   if (!delayed) return null;
-  return <View style={styles.wrap}>{Array.from({ length: count }, (_, index) => <View key={index} style={[styles.card, { height, backgroundColor: colors.glass.subtle }]} />)}</View>;
+  return (
+    <View style={styles.wrap}>
+      {Array.from({ length: count }, (_, index) => (
+        <View key={index} style={[styles.card, { height, backgroundColor: colors.glass.subtle }]} />
+      ))}
+    </View>
+  );
 }
-const styles = StyleSheet.create({ wrap: { gap: spacing[3] }, card: { borderRadius: radius.card } });
+const styles = StyleSheet.create({
+  wrap: { gap: spacing[3] },
+  card: { borderRadius: radius.card },
+});

@@ -58,12 +58,25 @@ export function ItemCard({
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      onPress={action === 'check' || action === 'feito' || action === 'iniciar' ? () => onAction?.(action) : onPress}
+      onPress={
+        action === 'check' || action === 'feito' || action === 'iniciar'
+          ? () => onAction?.(action)
+          : onPress
+      }
       onLongPress={onLongPress}
-      accessibilityLabel={action === 'check' ? 'Marcar como feito' : action === 'feito' ? 'Feito. Tocar para desmarcar' : undefined}
+      accessibilityLabel={
+        action === 'check'
+          ? 'Marcar como feito'
+          : action === 'feito'
+            ? 'Feito. Tocar para desmarcar'
+            : undefined
+      }
       style={[
         styles.card,
-        { backgroundColor: isSelected ? colors.glass.strong : colors.glass.base, borderTopColor: colors.glass.highlight },
+        {
+          backgroundColor: isSelected ? colors.glass.strong : colors.glass.base,
+          borderTopColor: colors.glass.highlight,
+        },
         action === 'radio' && isSelected && { borderWidth: 2, borderColor: colors.accent },
       ]}
     >
@@ -71,7 +84,10 @@ export function ItemCard({
         <CategoryIcon category={category} />
       </View>
       <View style={styles.copy}>
-        <Text variant="bodyStrong" style={[!active && styles.muted, (action === 'feito' || !active) && styles.muted]}>
+        <Text
+          variant="bodyStrong"
+          style={[!active && styles.muted, (action === 'feito' || !active) && styles.muted]}
+        >
           {title}
         </Text>
         <Text variant="caption" tone="secondary" style={!active ? styles.muted : undefined}>
@@ -108,22 +124,47 @@ export function ItemCard({
           <Switch value={active} onValueChange={(value) => onToggle?.(value)} />
         </View>
       ) : action === 'check' || action === 'feito' ? (
-        <View style={[styles.actionCircle, action === 'feito' && { backgroundColor: colors.accent, borderColor: colors.accent }]} accessible accessibilityLabel={action === 'feito' ? 'Feito. Tocar para desmarcar' : 'Marcar como feito'}>
+        <View
+          style={[
+            styles.actionCircle,
+            action === 'feito' && { backgroundColor: colors.accent, borderColor: colors.accent },
+          ]}
+          accessible
+          accessibilityLabel={
+            action === 'feito' ? 'Feito. Tocar para desmarcar' : 'Marcar como feito'
+          }
+        >
           {action === 'feito' && <Icon name="check" size={16} color={colors.onAccent} />}
         </View>
       ) : action === 'iniciar' ? (
         <View style={[styles.startPill, { backgroundColor: colors.accentSoft }]}>
           <Icon name="play" size={16} color={colors.accent} />
-          <Text variant="label" style={{ color: colors.accent }}>Iniciar</Text>
+          <Text variant="label" style={{ color: colors.accent }}>
+            Iniciar
+          </Text>
         </View>
       ) : action === 'valor' ? (
-        <Text variant="bodyStrong" style={{ color: category === 'ENTRADA' ? colors.finance.in : category === 'SAIDA' ? colors.finance.out : colors.text.primary }}>
+        <Text
+          variant="bodyStrong"
+          style={{
+            color:
+              category === 'ENTRADA'
+                ? colors.finance.in
+                : category === 'SAIDA'
+                  ? colors.finance.out
+                  : colors.text.primary,
+          }}
+        >
           {formatMoney(value ?? 0)}
         </Text>
       ) : action === 'hora' ? (
-        <Text variant="label" tone="secondary" style={styles.tabular}>{hora ?? meta}</Text>
+        <Text variant="label" tone="secondary" style={styles.tabular}>
+          {hora ?? meta}
+        </Text>
       ) : action === 'radio' ? (
-        <View style={[styles.radio, { borderColor: isSelected ? colors.accent : colors.text.tertiary }]}>
+        <View
+          style={[styles.radio, { borderColor: isSelected ? colors.accent : colors.text.tertiary }]}
+        >
           {isSelected && <View style={[styles.radioDot, { backgroundColor: colors.accent }]} />}
         </View>
       ) : (
@@ -148,9 +189,31 @@ const styles = StyleSheet.create({
   muted: { opacity: 0.55 },
   days: { flexDirection: 'row', gap: 4, marginTop: 4 },
   day: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  actionCircle: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: '#869795', alignItems: 'center', justifyContent: 'center' },
-  startPill: { minHeight: 44, borderRadius: 22, paddingHorizontal: spacing[4], flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  actionCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: '#869795',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  startPill: {
+    minHeight: 44,
+    borderRadius: 22,
+    paddingHorizontal: spacing[4],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  radio: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   radioDot: { width: 12, height: 12, borderRadius: 6 },
   tabular: { fontVariant: ['tabular-nums'] },
 });

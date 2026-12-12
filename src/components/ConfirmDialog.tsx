@@ -33,7 +33,9 @@ export function ConfirmDialog({
           testID="confirm-dialog"
           style={[styles.dialog, { backgroundColor: colors.glass.sheet }]}
         >
-          <Text variant="title" accessibilityRole="header">{title}</Text>
+          <Text variant="title" accessibilityRole="header">
+            {title}
+          </Text>
           <Text variant="body" tone="secondary">
             {children}
           </Text>

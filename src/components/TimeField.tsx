@@ -49,7 +49,7 @@ export function TimeField({
           value={date}
           mode="time"
           is24Hour
-          onValueChange={(selected) => {
+          onValueChange={(_, selected) => {
             setOpen(false);
             onChange(
               `${String(selected.getHours()).padStart(2, '0')}:${String(selected.getMinutes()).padStart(2, '0')}`,

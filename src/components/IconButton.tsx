@@ -8,12 +8,14 @@ export function IconButton({
   onPress,
   children,
   accessibilityLabel,
+  disabled = false,
 }: {
   name?: IconName;
   label?: string;
   onPress?: () => void;
   children?: React.ReactNode;
   accessibilityLabel?: string;
+  disabled?: boolean;
 }) {
   const { colors } = useTheme();
   return (
@@ -21,12 +23,15 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.button,
         {
           backgroundColor: colors.glass.base,
           borderTopColor: colors.glass.highlight,
           transform: [{ scale: pressed ? 0.98 : 1 }],
+          opacity: disabled ? 0.4 : 1,
         },
       ]}
     >

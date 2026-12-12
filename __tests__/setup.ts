@@ -23,9 +23,11 @@ jest.mock('expo-font', () => ({
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-let cryptoCounter = 0;
+let mockCryptoCounter = 0;
 jest.mock('expo-crypto', () => ({
-  randomUUID: jest.fn(() => `00000000-0000-4000-8000-${String(++cryptoCounter).padStart(12, '0')}`),
+  randomUUID: jest.fn(
+    () => `00000000-0000-4000-8000-${String(++mockCryptoCounter).padStart(12, '0')}`,
+  ),
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-haptics', () => ({
@@ -58,10 +60,16 @@ require('react-native-reanimated').setUpTests();
 jest.mock('@react-native-community/datetimepicker', () => {
   const mockReact = require('react');
   const mockNative = require('react-native');
-  return ({ onValueChange, onDismiss }: { onValueChange: (date: Date) => void; onDismiss?: () => void }) =>
+  return ({
+    onValueChange,
+    onDismiss,
+  }: {
+    onValueChange: (event: unknown, date: Date) => void;
+    onDismiss?: () => void;
+  }) =>
     mockReact.createElement(mockNative.Pressable, {
       testID: 'time-picker',
-      onPress: () => onValueChange(new Date(2020, 0, 1, 9, 5)),
+      onPress: () => onValueChange({}, new Date(2020, 0, 1, 9, 5)),
       onLongPress: onDismiss,
     });
 });
