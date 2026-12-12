@@ -2,6 +2,7 @@ import { Tabs, usePathname, useRouter } from 'expo-router';
 import { AccessibilityInfo, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { TabBar } from '../../src/components';
+import { ActiveSessionBanner } from '../../src/features/sessoes/ActiveSessionBanner';
 
 export default function TabLayout() {
   const router = useRouter();
@@ -36,6 +37,7 @@ export default function TabLayout() {
         <Tabs.Screen name="financeiro" />
         <Tabs.Screen name="rotina" />
       </Tabs>
+      <ActiveSessionBanner />
       <TabBar
         activeRoute={pathname === '/' ? '/' : pathname}
         onNavigate={(route) => router.replace(route as never)}
