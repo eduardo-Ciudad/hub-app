@@ -1,12 +1,14 @@
 import { Tabs, usePathname, useRouter } from 'expo-router';
 import { AccessibilityInfo, View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { TabBar } from '../../src/components';
+import { TabBar, useToast } from '../../src/components';
 import { ActiveSessionBanner } from '../../src/features/sessoes/ActiveSessionBanner';
+import { startSyncQueue } from '../../src/features/sessoes/syncQueue';
 
 export default function TabLayout() {
   const router = useRouter();
   const pathname = usePathname();
+  const toast = useToast();
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -21,6 +23,10 @@ export default function TabLayout() {
       subscription.remove();
     };
   }, []);
+
+  useEffect(() => {
+    return startSyncQueue((detail) => toast.show({ message: detail, tone: 'error' }));
+  }, [toast]);
 
   return (
     <View style={{ flex: 1 }}>
