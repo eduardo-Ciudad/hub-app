@@ -52,6 +52,10 @@ function AppNavigation() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="compromisso/novo" options={{ presentation: 'modal' }} />
             <Stack.Screen name="compromisso/[id]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="sessao/nova" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="sessao/cronometro" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="sessao/salvar" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="lancamento/novo" options={{ presentation: 'transparentModal' }} />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedOut'}>
             <Stack.Screen name="(auth)/login" />
