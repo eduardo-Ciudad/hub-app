@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme/useTheme';
-import { rgbaFromHex, spacing } from '../../src/theme/tokens';
+import { spacing } from '../../src/theme/tokens';
 import {
   Button,
   ErrorCard,
-  Icon,
   ItemCard,
   Screen,
   ScreenTitle,
@@ -29,16 +28,10 @@ export default function RoutineScreen() {
   const toggleCommitment = useToggleCompromisso();
   const toggleMeal = useToggleRefeicao();
   const [refreshing, setRefreshing] = useState(false);
-  const [showSkeleton, setShowSkeleton] = useState(false);
   const [mealSheet, setMealSheet] = useState(false);
   const [selectedMeal, setSelectedMeal] = useState<
     import('../../src/api/types').RefeicaoResponse | null
   >(null);
-  useEffect(() => {
-    const timer = setTimeout(() => setShowSkeleton(true), 300);
-    if (!commitments.isLoading && !meals.isLoading) clearTimeout(timer);
-    return () => clearTimeout(timer);
-  }, [commitments.isLoading, meals.isLoading]);
   const refresh = async () => {
     setRefreshing(true);
     await Promise.all([commitments.refetch(), meals.refetch()]);
@@ -61,7 +54,7 @@ export default function RoutineScreen() {
         onAction={() => router.push('/compromisso/novo')}
       />
       <ListState
-        loading={showSkeleton && commitments.isLoading}
+        loading={commitments.isLoading}
         error={commitments.error}
         empty={!commitments.isLoading && !commitments.error && !commitments.data.length}
         emptyText="Nenhum compromisso ainda."
@@ -83,7 +76,7 @@ export default function RoutineScreen() {
       </ListState>
       <Section title="Refeições" action="Nova" onAction={() => setMealSheet(true)} />
       <ListState
-        loading={showSkeleton && meals.isLoading}
+        loading={meals.isLoading}
         error={meals.error}
         empty={!meals.isLoading && !meals.error && !meals.data.length}
         emptyText="Nenhuma refeição ainda."
@@ -116,6 +109,7 @@ export default function RoutineScreen() {
     </Screen>
   );
 }
+
 function label(value: string) {
   return value === 'FITNESS'
     ? 'Fitness'
@@ -125,6 +119,7 @@ function label(value: string) {
         ? 'Lembrete'
         : 'Outro';
 }
+
 function Section({
   title,
   action,
@@ -149,6 +144,7 @@ function Section({
     </View>
   );
 }
+
 function ListState({
   loading,
   error,
@@ -166,27 +162,9 @@ function ListState({
 }) {
   const { colors } = useTheme();
   if (loading) return <Skeleton count={2} />;
-  if (error) return <ErrorCard detail={error.message} onRetry={retry} />;
-  /*
-    The error card above is intentionally shared with the other modules.
-  */
-  if (error && false)
+  if (error)
     return (
-      <View style={[styles.error, { backgroundColor: colors.glass.base }]}>
-        <View
-          style={[
-            styles.errorIcon,
-            { backgroundColor: rgbaFromHex(colors.category.reminder, 0.16) },
-          ]}
-        >
-          <Icon name="circle-alert" color={colors.category.reminder} />
-        </View>
-        <Text variant="bodyStrong">Não deu para carregar a rotina</Text>
-        <Text variant="caption" tone="secondary">
-          {error?.message}
-        </Text>
-        <Button label="Tentar de novo" variant="ghost" onPress={retry} />
-      </View>
+      <ErrorCard title="Não deu para carregar a rotina" detail={error.message} onRetry={retry} />
     );
   if (empty)
     return (
@@ -198,6 +176,7 @@ function ListState({
     );
   return <View style={styles.list}>{children}</View>;
 }
+
 const styles = StyleSheet.create({
   sectionHeader: {
     marginTop: spacing[6],
@@ -207,15 +186,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   list: { gap: spacing[2] },
-  skeleton: { gap: spacing[2] },
-  skeletonCard: { height: 76, borderRadius: 22 },
-  error: { borderRadius: 22, padding: 16, gap: 8 },
   empty: { borderRadius: 22, padding: 16 },
-  errorIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

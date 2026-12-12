@@ -12,6 +12,8 @@ Componentes disponíveis: `ItemCard`, `EmptyState`, `ErrorCard`, `Skeleton`, `Mo
 
 Rotas tipadas:
 
+API adicional do `ItemCard`: a aÃ§Ã£o `valor` aceita `valueText` (texto jÃ¡ formatado) e `valueTone` (`in`, `out` ou `default`); `valueText` tem prioridade sobre `value`. `ErrorCard` exige `title`, alÃ©m de `detail` e `onRetry`.
+
 - `sessaoNova({ modulo?, compromissoId?, titulo? })`
 - `sessaoCronometro({ tipo, compromissoId?, titulo? })`
 - `sessaoSalvar()`
