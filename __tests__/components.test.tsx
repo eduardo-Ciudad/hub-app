@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button } from '../src/components/Button';
 import { CategoryIcon, categoryIconMap } from '../src/components/CategoryIcon';
 import { Icon } from '../src/components/Icon';
+import { MonthSwitcher } from '../src/components/MonthSwitcher';
 import { ProgressBar } from '../src/components/ProgressBar';
 import { TabBar } from '../src/components/TabBar';
 import { Text } from '../src/components/Text';
@@ -12,6 +13,7 @@ import { ThemeProvider } from '../src/theme/ThemeProvider';
 import { useTheme } from '../src/theme/useTheme';
 import { getTheme } from '../src/theme/theme';
 import { rgbaFromHex } from '../src/theme/tokens';
+import { addMonths, currentMonth, formatMonth } from '../src/lib/dates';
 
 const renderWithTheme = async (ui: React.ReactElement) =>
   render(
@@ -162,6 +164,21 @@ test('TabBar renderiza quatro abas, marca a ativa e navega', async () => {
   ]);
   await fireEvent.press(getByRole('tab', { name: 'Rotina' }));
   expect(onNavigate).toHaveBeenCalledWith('/rotina');
+});
+
+test('MonthSwitcher mostra o mês atual e controla a navegação', async () => {
+  const month = currentMonth();
+  const onChange = jest.fn();
+  const { getByRole, getByText } = await renderWithTheme(
+    <MonthSwitcher month={month} onChange={onChange} />,
+  );
+
+  expect(getByText(formatMonth(month))).toBeTruthy();
+  await fireEvent.press(getByRole('button', { name: 'Mês anterior' }));
+  expect(onChange).toHaveBeenCalledWith(addMonths(month, -1));
+  expect(
+    getByRole('button', { name: 'Próximo mês, indisponível' }).props.accessibilityState,
+  ).toEqual(expect.objectContaining({ disabled: true }));
 });
 
 function ThemeReader() {
