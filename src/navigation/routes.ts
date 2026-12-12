@@ -23,6 +23,8 @@ export function sessaoCronometro(params: {
 export function sessaoSalvar() {
   return '/sessao/salvar' as const;
 }
-export function lancamentoNovo(params: { tipo?: 'ENTRADA' | 'SAIDA'; id?: string } = {}) {
+export function lancamentoNovo(
+  params: { tipo?: 'ENTRADA' | 'SAIDA'; id?: string; mes?: string } = {},
+) {
   return `/lancamento/novo${query(params)}` as const;
 }
