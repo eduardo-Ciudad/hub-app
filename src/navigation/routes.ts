@@ -1,6 +1,6 @@
 import type { TipoSessao } from '../api/types';
 type SessionModule = 'FITNESS' | 'ESTUDO';
-const query = (params: Record<string, string | undefined>) => {
+const query = (params: Record<string, string | undefined>): '' | `?${string}` => {
   const entries = Object.entries(params).filter(
     (entry): entry is [string, string] => entry[1] !== undefined,
   );

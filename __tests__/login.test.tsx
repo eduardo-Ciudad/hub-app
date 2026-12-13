@@ -5,6 +5,9 @@ import {
   waitFor,
 } from 'expo-router/testing-library';
 import { clearAll } from '../src/auth/tokenStorage';
+import { minimalFeed } from './fixtures';
+
+jest.setTimeout(20000); // O primeiro renderRouter carrega a árvore completa do app.
 
 const appContext = { appDir: 'app', overrides: {} };
 const tokens = { accessToken: 'access', refreshToken: 'refresh', tokenType: 'Bearer' };
@@ -48,7 +51,8 @@ test('sucesso leva ao Hoje com o nome do usuário', async () => {
   globalThis.fetch = jest
     .fn()
     .mockResolvedValueOnce(response(tokens))
-    .mockResolvedValueOnce(response(user));
+    .mockResolvedValueOnce(response(user))
+    .mockResolvedValueOnce(response(minimalFeed()));
   const view = await renderRouter(appContext);
   await fireEvent.changeText(view.getByLabelText('E-mail'), 'eduardo@example.com');
   await fireEvent.changeText(view.getByLabelText('Senha'), 'correta');

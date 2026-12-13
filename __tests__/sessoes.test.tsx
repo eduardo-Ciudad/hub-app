@@ -79,7 +79,6 @@ async function resetState() {
 
 async function startFromNova(tipo: 'CORRIDA' | 'ACADEMIA' = 'CORRIDA') {
   const view = await renderApp(<NovaSessao />);
-  if (!view.queryByText('Iniciar')) view.debug();
   await waitFor(() => expect(view.getByText('Iniciar')).toBeTruthy());
   if (tipo === 'ACADEMIA') await fireEvent.press(view.getByText('Academia'));
   await fireEvent.press(view.getByText('Iniciar'));

@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -107,11 +107,15 @@ test('Mostra saldo total, resumo do mês com + e − e a lista agrupada por data
   const view = await render(<FinanceScreen />, { wrapper: createWrapper(client) });
   await waitFor(() => expect(view.getByText('Saldo total')).toBeTruthy());
   expect(view.getByText('R$ 100,00')).toBeTruthy();
-  expect(view.getByText('+ R$ 300,00')).toBeTruthy();
-  expect(view.getByText('− R$ 12,00')).toBeTruthy();
+  expect(view.getAllByText(/^[+] R\$\s*300,00$/)).toHaveLength(2);
+  expect(view.getAllByText('− R$ 12,00')).toHaveLength(2);
   expect(view.getByText('seg, 21 dez')).toBeTruthy();
   expect(view.getByText('dom, 20 dez')).toBeTruthy();
   expect(view.getByText('Freela')).toBeTruthy();
+  expect(within(view.getByText('Entradas').parent!).getByText(/^[+] R\$\s*300,00$/)).toBeTruthy();
+  expect(
+    within(view.getByText('Freela').parent!.parent!).getByText(/^[+] R\$\s*300,00$/),
+  ).toBeTruthy();
   expect(view.getByText('Café')).toBeTruthy();
 });
 
