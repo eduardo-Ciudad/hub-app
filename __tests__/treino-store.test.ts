@@ -33,6 +33,36 @@ test('persiste e reidrata o treino', async () => {
   expect(restored).toBeNull();
 });
 
+test('reidrata treino serializado com pausa, exercícios e tempo ativo', async () => {
+  const serialized = {
+    id: 'restored',
+    titulo: 'Reidratação',
+    inicio: '2026-12-16T10:00:00.000Z',
+    status: 'paused',
+    pausas: [{ inicio: '2026-12-16T10:10:00.000Z', fim: '2026-12-16T10:20:00.000Z' }],
+    exercicios: [
+      {
+        id: 'e1',
+        nome: 'Supino',
+        grupoMuscular: 'PEITO',
+        imagem: null,
+        series: [{ repeticoes: '10', cargaKg: '20', feita: true }],
+      },
+    ],
+  };
+  await AsyncStorage.setItem('@hub/treino-em-andamento', JSON.stringify(serialized));
+  jest.setSystemTime(new Date('2026-12-16T11:00:00.000Z'));
+  await jest.isolateModulesAsync(async () => {
+    const fresh =
+      require('../src/features/fitness/treinoEmAndamento') as typeof import('../src/features/fitness/treinoEmAndamento');
+    const restored = await fresh.startWorkout({ titulo: 'ignorado', exercicios: [] });
+    expect(restored?.id).toBe('restored');
+    expect(fresh.getSnapshot().treino?.exercicios[0].id).toBe('e1');
+    expect(fresh.getSnapshot().treino?.pausas).toEqual(serialized.pausas);
+    expect(fresh.getSnapshot().activeSeconds).toBe(3000);
+  });
+});
+
 test('conta tempo ativo com pausa e retomada e limita em 12 horas', async () => {
   await startWorkout({ titulo: 'A', exercicios: [] });
   jest.setSystemTime(new Date('2026-12-16T10:59:59.000Z'));
