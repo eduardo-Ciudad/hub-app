@@ -92,6 +92,18 @@ function installFinanceFetch(
 }
 
 beforeEach(() => {
+  jest.useFakeTimers({
+    doNotFake: [
+      'nextTick',
+      'setImmediate',
+      'queueMicrotask',
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+    ],
+    now: new Date(2026, 11, 12, 15, 0, 0),
+  });
   jest.clearAllMocks();
   mockParams = {};
   installFinanceFetch();
@@ -100,6 +112,7 @@ beforeEach(() => {
 afterEach(() => {
   testClients.forEach((client) => client.clear());
   testClients.length = 0;
+  jest.useRealTimers();
 });
 
 test('Mostra saldo total, resumo do mês com + e − e a lista agrupada por data, dia mais recente primeiro', async () => {

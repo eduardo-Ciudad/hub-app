@@ -71,7 +71,23 @@ async function renderHoje(data = feed(), fetchImpl?: jest.Mock) {
 }
 
 beforeEach(() => {
+  jest.useFakeTimers({
+    doNotFake: [
+      'nextTick',
+      'setImmediate',
+      'queueMicrotask',
+      'setTimeout',
+      'clearTimeout',
+      'setInterval',
+      'clearInterval',
+    ],
+    now: new Date(2026, 11, 12, 15, 0, 0),
+  });
   jest.clearAllMocks();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 test('mostra saudação, data longa, progresso tabular e ProgressBar', async () => {
@@ -274,4 +290,22 @@ test('AppState active refaz o GET do feed', async () => {
   );
   changeCall[1]('active');
   await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBeforeActive));
+});
+
+test('refaz o GET quando o feed está em outro dia', async () => {
+  const staleFetch = jest.fn().mockResolvedValue(response(feed({ data: '2026-12-11' })));
+  const staleView = await renderHoje(feed({ data: '2026-12-11' }), staleFetch);
+  await waitFor(() => expect(staleView.getByText('Boa tarde, Eduardo')).toBeTruthy());
+  await waitFor(() => expect(staleFetch).toHaveBeenCalledTimes(2));
+  expect(staleFetch.mock.calls[0][1]?.method).toBe('GET');
+  expect(staleFetch.mock.calls[1][1]?.method).toBe('GET');
+  staleView.unmount();
+});
+
+test('não refaz o GET quando o feed é de hoje', async () => {
+  const currentFetch = jest.fn().mockResolvedValue(response(feed({ data: '2026-12-12' })));
+  const currentView = await renderHoje(feed({ data: '2026-12-12' }), currentFetch);
+  await waitFor(() => expect(currentView.getByText('Boa tarde, Eduardo')).toBeTruthy());
+  expect(currentFetch).toHaveBeenCalledTimes(1);
+  currentView.unmount();
 });
