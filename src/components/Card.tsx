@@ -8,17 +8,20 @@ export function Card({
   onPress,
   style,
   testID,
+  accessibilityLabel,
 }: {
   children: React.ReactNode;
   variant?: 'base' | 'strong';
   onPress?: () => void;
   style?: object;
   testID?: string;
+  accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
   const content = (
     <View
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
       style={[
         styles.card,
         { backgroundColor: colors.glass[variant], borderTopColor: colors.glass.highlight },

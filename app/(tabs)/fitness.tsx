@@ -254,6 +254,7 @@ function EvolutionView({
                 </View>
                 <View style={[styles.barTrack, { backgroundColor: colors.glass.subtle }]}>
                   <View
+                    accessibilityLabel={`${grupoLabel(item.grupoMuscular)}: ${maxGroup ? (item.volumeKg / maxGroup) * 100 : 0}%`}
                     style={[
                       styles.bar,
                       {
@@ -340,7 +341,7 @@ function Highlight({
 }) {
   const { colors } = useTheme();
   return (
-    <Card style={styles.highlight}>
+    <Card accessibilityLabel={`${label}: ${value}`} style={styles.highlight}>
       <Text variant="caption" tone="secondary">
         {label}
       </Text>
