@@ -26,6 +26,7 @@ export function ExerciseImage({ uri, size = 56 }: { uri?: string | null; size?: 
       source={{ uri }}
       onError={() => setFailed(true)}
       style={{ width: size, height: size, borderRadius: radius.control }}
+      accessibilityLabel="Imagem do exercício"
       accessibilityIgnoresInvertColors
     />
   );
@@ -78,7 +79,12 @@ type Props = {
   onClose: () => void;
   onAdd: (items: Exercicio[]) => void;
 };
-export function ExercisePicker({ visible, initialSelected, onClose, onAdd }: Props) {
+export function ExercisePicker(props: Props) {
+  if (!props.visible) return null;
+  return <ExercisePickerContent key={props.initialSelected.join(',')} {...props} />;
+}
+
+function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Props) {
   const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -106,11 +112,6 @@ export function ExercisePicker({ visible, initialSelected, onClose, onAdd }: Pro
     ],
     [createdItems, query.data],
   );
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => setSelected(initialSelected), 0);
-    return () => clearTimeout(timer);
-  }, [initialSelected, visible]);
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(search.trim()), 300);
     return () => clearTimeout(timer);
@@ -309,6 +310,8 @@ function ExerciseRow({
   return (
     <Pressable
       accessibilityRole="checkbox"
+      accessibilityLabel={item.nome}
+      accessibilityHint={`${grupoLabel(item.grupoMuscular)} · ${equipamentoLabel(item.equipamento)}`}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       onLongPress={onInfo}

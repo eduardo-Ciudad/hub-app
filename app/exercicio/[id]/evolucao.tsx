@@ -13,7 +13,11 @@ import {
   Text,
 } from '../../../src/components';
 import { useEvolucaoExercicio } from '../../../src/features/fitness/hooks';
-import { chartSegments, formatMonthShort } from '../../../src/features/fitness/evolution';
+import {
+  chartPoints,
+  chartSegments,
+  formatMonthShort,
+} from '../../../src/features/fitness/evolution';
 import { formatForce, formatKg, formatNumberPtBr } from '../../../src/lib/format';
 import { spacing } from '../../../src/theme/tokens';
 import { useTheme } from '../../../src/theme/useTheme';
@@ -101,7 +105,10 @@ function EvolutionChart({
 }) {
   const width = 320;
   const height = 150;
-  const segments = chartSegments(values, width - 24, height - 24);
+  const chartWidth = width - 24;
+  const chartHeight = height - 24;
+  const segments = chartSegments(values, chartWidth, chartHeight);
+  const points = chartPoints(values, chartWidth, chartHeight);
   const valid = values.filter((value): value is number => value != null);
   const trend =
     valid.length > 1
@@ -114,17 +121,15 @@ function EvolutionChart({
         {segments.map((path, index) => (
           <Path key={path + index} d={path} fill="none" stroke={color} strokeWidth={3} />
         ))}
-        {values.map((value, index) =>
-          value == null ? null : (
-            <Circle
-              key={`${index}-${value}`}
-              cx={12 + index * ((width - 24) / Math.max(values.length - 1, 1))}
-              cy={height - 24 - (segments.length ? 0 : 0)}
-              r={4}
-              fill={color}
-            />
-          ),
-        )}
+        {points.map((point, index) => (
+          <Circle
+            key={`${index}-${point.x}-${point.y}`}
+            cx={point.x}
+            cy={point.y}
+            r={4}
+            fill={color}
+          />
+        ))}
       </Svg>
       <View style={styles.labels}>
         {labels.map((label, index) => (

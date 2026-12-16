@@ -22,6 +22,8 @@ import { useFichas, useResumoTreinos } from '../../src/features/fitness/hooks';
 import { currentMonth, formatMonth } from '../../src/lib/dates';
 import { formatDurationLong, formatForce, formatKg, formatNumberPtBr } from '../../src/lib/format';
 import { monthDays } from '../../src/features/fitness/evolution';
+import { IniciarTreinoSheet } from '../../src/features/fitness/IniciarTreinoSheet';
+import { useIniciarTreino } from '../../src/features/fitness/useIniciarTreino';
 
 export default function FitnessScreen() {
   const router = useRouter();
@@ -148,6 +150,9 @@ function EvolutionView({
   router: ReturnType<typeof useRouter>;
 }) {
   const { colors } = useTheme();
+  const [workoutSheet, setWorkoutSheet] = React.useState(false);
+  const fichas = useFichas(workoutSheet);
+  const iniciarTreino = useIniciarTreino(() => setWorkoutSheet(false));
   if (query.isPending) return <Skeleton count={5} height={90} />;
   if (query.isError)
     return (
@@ -183,7 +188,7 @@ function EvolutionView({
           icon="dumbbell"
           title="Nenhum treino neste mês"
           text="Comece um treino para acompanhar sua evolução."
-          action={{ label: 'Iniciar treino', onPress: () => undefined }}
+          action={{ label: 'Iniciar treino', onPress: () => setWorkoutSheet(true) }}
         />
       ) : (
         <>
@@ -242,7 +247,7 @@ function EvolutionView({
             {data.porGrupo.map((item) => (
               <View key={item.grupoMuscular} style={styles.groupRow}>
                 <View style={styles.groupText}>
-                  <Text variant="caption">{item.grupoMuscular}</Text>
+                  <Text variant="caption">{grupoLabel(item.grupoMuscular)}</Text>
                   <Text variant="caption" tone="secondary">
                     {formatKg(item.volumeKg, 0)}
                   </Text>
@@ -312,6 +317,14 @@ function EvolutionView({
           </View>
         </>
       )}
+      <IniciarTreinoSheet
+        visible={workoutSheet}
+        fichas={fichas.data ?? []}
+        activeSession={iniciarTreino.activeSession}
+        onClose={() => setWorkoutSheet(false)}
+        onStartFree={iniciarTreino.startFree}
+        onStartFicha={iniciarTreino.startFicha}
+      />
     </View>
   );
 }

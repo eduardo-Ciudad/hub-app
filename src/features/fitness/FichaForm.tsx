@@ -30,7 +30,6 @@ export default function FichaForm() {
     );
   return (
     <FichaEditor
-      key={id ?? 'nova'}
       id={id}
       existing={existingQuery.data}
       usedLetters={fichas.data?.map((item) => item.letra) ?? []}
@@ -59,7 +58,7 @@ function FichaEditor({
       ) ?? 65;
     return String.fromCharCode(nextLetter);
   }, [usedLetters]);
-  const [letter, setLetter] = useState(existing?.letra ?? suggestion);
+  const [letterTyped, setLetterTyped] = useState<string | undefined>(existing?.letra);
   const [title, setTitle] = useState(existing?.titulo ?? '');
   const [description, setDescription] = useState(existing?.descricao ?? '');
   const [exercises, setExercises] = useState<ExercicioResumo[]>(existing?.exercicios ?? []);
@@ -68,6 +67,7 @@ function FichaEditor({
   const [letterError, setLetterError] = useState('');
   const [formError, setFormError] = useState('');
   const inactive = exercises.some((exercise) => !exercise.ativo);
+  const letter = letterTyped ?? suggestion;
   const valid =
     /^[A-Z]$/.test(letter) && Boolean(title.trim()) && exercises.length > 0 && !inactive;
   const move = (index: number, offset: number) =>
@@ -154,7 +154,7 @@ function FichaEditor({
           label="Letra"
           value={letter}
           onChangeText={(value) => {
-            setLetter(value.slice(-1).toUpperCase());
+            setLetterTyped(value.slice(-1).toUpperCase());
             setLetterError('');
           }}
           maxLength={1}

@@ -271,11 +271,11 @@ test('salvar aceita 201 e 200, limpa sessao e invalida queries', async () => {
 test('salvar com 400 mantem a tela e mostra detail', async () => {
   const view = await prepareFinished('ACADEMIA');
   globalThis.fetch = jest.fn(async () =>
-    response(400, { detail: 'DuraÃ§Ã£o invÃ¡lida' }),
+    response(400, { detail: 'Duração inválida' }),
   ) as jest.Mock;
   await fireEvent.press(view.getByLabelText('Salvar'));
   await waitFor(() => expect(view.getByRole('alert')).toBeTruthy());
-  expect(view.getByText('DuraÃ§Ã£o invÃ¡lida')).toBeTruthy();
+  expect(view.getByText('Duração inválida')).toBeTruthy();
   expect(await AsyncStorage.getItem(finishedKey)).not.toBeNull();
 });
 

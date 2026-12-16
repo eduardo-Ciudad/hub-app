@@ -33,9 +33,10 @@ import { spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import { lancamentoNovo, sessaoNova } from '../../navigation/routes';
-import { useFichas, useUltimoTreino } from '../fitness/hooks';
-import { buildWorkoutExercises, useWorkout } from '../fitness/treinoEmAndamento';
-import { useActiveSession } from '../sessoes/activeSession';
+import { useFichas } from '../fitness/hooks';
+import { useWorkout } from '../fitness/treinoEmAndamento';
+import { IniciarTreinoSheet } from '../fitness/IniciarTreinoSheet';
+import { useIniciarTreino } from '../fitness/useIniciarTreino';
 
 type Feed = FeedResponse;
 type GroupKey = 'morning' | 'afternoon' | 'night' | 'unscheduled';
@@ -81,12 +82,8 @@ export default function HojeScreen() {
   const [newOpen, setNewOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [workoutSheet, setWorkoutSheet] = useState(false);
-  const [selectedFichaId, setSelectedFichaId] = useState<string>();
   const workout = useWorkout();
-  const startWorkout = workout.start;
-  const activeSession = useActiveSession();
   const fichas = useFichas(workoutSheet);
-  const ultimo = useUltimoTreino(selectedFichaId);
   const delayedLoading = useDelayedFlag();
   const toggleCommitmentRef = useRef<(id: string, current: boolean) => void>(() => undefined);
 
@@ -202,36 +199,7 @@ export default function HojeScreen() {
     toggleCommitmentRef.current = (id, current) => void toggleCommitment(id, current);
   }, [toggleCommitment]);
 
-  useEffect(() => {
-    if (!selectedFichaId || !ultimo.data) return;
-    if (activeSession.session) {
-      toast.show({
-        message: 'Finalize o cronômetro atual antes de iniciar um treino.',
-        tone: 'info',
-      });
-      setTimeout(() => setSelectedFichaId(undefined), 0);
-      return;
-    }
-    void startWorkout({
-      fichaId: selectedFichaId,
-      titulo: fichas.data?.find((item) => item.id === selectedFichaId)?.titulo ?? 'Treino',
-      exercicios: buildWorkoutExercises(ultimo.data.exercicios),
-    }).then((started) => {
-      if (started) {
-        setSelectedFichaId(undefined);
-        setWorkoutSheet(false);
-        router.push('/treino/andamento' as never);
-      }
-    });
-  }, [
-    activeSession.session,
-    fichas.data,
-    router,
-    selectedFichaId,
-    toast,
-    ultimo.data,
-    startWorkout,
-  ]);
+  const iniciarTreino = useIniciarTreino(() => setWorkoutSheet(false));
 
   if (feedQuery.isPending && delayedLoading) {
     return (
@@ -359,35 +327,14 @@ export default function HojeScreen() {
         </View>
       </Sheet>
 
-      <Sheet visible={workoutSheet} title="Iniciar treino" onClose={() => setWorkoutSheet(false)}>
-        <View style={styles.newList}>
-          <NewRow
-            label="Treino livre"
-            category="FITNESS"
-            onPress={() => {
-              if (activeSession.session) {
-                toast.show({
-                  message: 'Finalize o cronômetro atual antes de iniciar um treino.',
-                  tone: 'info',
-                });
-                return;
-              }
-              setWorkoutSheet(false);
-              void workout.start({ titulo: 'Treino livre', exercicios: [] }).then((started) => {
-                if (started) router.push('/treino/andamento' as never);
-              });
-            }}
-          />
-          {(Array.isArray(fichas.data) ? fichas.data : []).map((ficha) => (
-            <NewRow
-              key={ficha.id}
-              label={`${ficha.letra} · ${ficha.titulo} · ${ficha.quantidadeExercicios} exercícios`}
-              category="FITNESS"
-              onPress={() => setSelectedFichaId(ficha.id)}
-            />
-          ))}
-        </View>
-      </Sheet>
+      <IniciarTreinoSheet
+        visible={workoutSheet}
+        fichas={fichas.data ?? []}
+        activeSession={iniciarTreino.activeSession}
+        onClose={() => setWorkoutSheet(false)}
+        onStartFree={iniciarTreino.startFree}
+        onStartFicha={iniciarTreino.startFicha}
+      />
 
       <Sheet visible={profileOpen} title="Perfil" onClose={() => setProfileOpen(false)}>
         <View style={styles.profile}>

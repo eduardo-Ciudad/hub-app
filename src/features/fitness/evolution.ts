@@ -5,17 +5,22 @@ export function monthDays(month: string) {
   return { offset: first.getDay(), days: Array.from({ length: count }, (_, index) => index + 1) };
 }
 
-export function chartSegments(values: (number | null)[], width: number, height: number) {
+export function chartPoints(values: (number | null)[], width: number, height: number) {
   const valid = values.flatMap((value, index) => (value == null ? [] : [{ value, index }]));
   if (!valid.length) return [];
   const min = Math.min(...valid.map((item) => item.value));
   const max = Math.max(...valid.map((item) => item.value));
   const range = max - min || 1;
   const xStep = values.length > 1 ? width / (values.length - 1) : width;
-  const points = valid.map(({ value, index }) => ({
+  return valid.map(({ value, index }) => ({
     x: index * xStep,
     y: height - ((value - min) / range) * height,
   }));
+}
+
+export function chartSegments(values: (number | null)[], width: number, height: number) {
+  const valid = values.flatMap((value, index) => (value == null ? [] : [{ value, index }]));
+  const points = chartPoints(values, width, height);
   const segments: string[] = [];
   let path = '';
   points.forEach((point, index) => {

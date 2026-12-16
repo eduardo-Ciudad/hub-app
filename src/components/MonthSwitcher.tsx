@@ -12,7 +12,7 @@ export function MonthSwitcher({
   month: string;
   onChange: (month: string) => void;
 }) {
-  const current = month === currentMonth();
+  const current = month >= currentMonth();
   return (
     <View style={styles.row}>
       <IconButton
