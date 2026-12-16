@@ -67,3 +67,31 @@ test('mantém erro 500 e não duplica o mesmo id', async () => {
   expect(await syncWorkoutPending()).toBe(1);
   expect(await getWorkoutQueue()).toHaveLength(1);
 });
+
+test('mantém item em TypeError e depois envia 201', async () => {
+  await enqueueWorkout(body('offline'));
+  globalThis.fetch = jest.fn().mockRejectedValueOnce(new TypeError('offline')) as never;
+  expect(await syncWorkoutPending()).toBe(1);
+  expect(await getWorkoutQueue()).toHaveLength(1);
+  (globalThis.fetch as jest.Mock).mockResolvedValue({
+    ok: true,
+    status: 201,
+    json: async () => ({}),
+  });
+  expect(await syncWorkoutPending()).toBe(0);
+  expect(await getWorkoutQueue()).toEqual([]);
+});
+
+test('invalida feed, sessões e fitness após sincronizar', async () => {
+  await enqueueWorkout(body('invalidate'));
+  globalThis.fetch = jest
+    .fn()
+    .mockResolvedValue({ ok: true, status: 201, json: async () => ({}) }) as never;
+  const spy = jest.spyOn(queryClient, 'invalidateQueries');
+  await syncWorkoutPending();
+  expect(spy.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([
+    ['feed'],
+    ['sessoes'],
+    ['fitness'],
+  ]);
+});
