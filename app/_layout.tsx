@@ -52,6 +52,12 @@ function AppNavigation() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="compromisso/novo" options={{ presentation: 'modal' }} />
             <Stack.Screen name="compromisso/[id]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="ficha/nova" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="ficha/[id]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="treino/andamento" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="treino/resumo" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="treino/[sessaoId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="exercicio/[id]/evolucao" options={{ presentation: 'modal' }} />
             <Stack.Screen name="sessao/nova" options={{ presentation: 'modal' }} />
             <Stack.Screen name="sessao/cronometro" options={{ presentation: 'modal' }} />
             <Stack.Screen name="sessao/salvar" options={{ presentation: 'modal' }} />

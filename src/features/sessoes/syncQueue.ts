@@ -4,6 +4,7 @@ import { ApiError, request } from '../../api/client';
 import { queryClient } from '../../api/queryClient';
 import { queryKeys } from '../../api/queryKeys';
 import type { SessaoRequest } from '../../api/types';
+import { startWorkoutSyncQueue, syncWorkoutPending } from '../fitness/treinoSyncQueue';
 
 const QUEUE_KEY = '@hub/session-sync-queue';
 let syncInFlight: Promise<number> | null = null;
@@ -67,8 +68,13 @@ export async function syncPending(onError?: (detail: string) => void) {
 
 export function startSyncQueue(onError?: (detail: string) => void) {
   void syncPending(onError);
+  void syncWorkoutPending(onError);
   const subscription = AppState.addEventListener('change', (state) => {
     if (state === 'active') void syncPending(onError);
   });
-  return () => subscription?.remove?.();
+  const stopWorkout = startWorkoutSyncQueue(onError);
+  return () => {
+    subscription?.remove?.();
+    stopWorkout();
+  };
 }

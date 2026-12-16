@@ -4,10 +4,10 @@ import * as Haptics from 'expo-haptics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ApiError, request, requestVoid } from '../../api/client';
-import type { Categoria, FeedResponse } from '../../api/types';
+import type { Categoria, FeedResponse, TreinoEmAndamento } from '../../api/types';
 import { queryKeys } from '../../api/queryKeys';
 import { formatDateLong, todayLocalDate } from '../../lib/dates';
-import { formatDuration, formatMoney } from '../../lib/format';
+import { formatClock, formatDuration, formatMoney } from '../../lib/format';
 import { useAuth } from '../../auth/AuthProvider';
 import {
   Button,
@@ -33,6 +33,9 @@ import { spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import { lancamentoNovo, sessaoNova } from '../../navigation/routes';
+import { useFichas, useUltimoTreino } from '../fitness/hooks';
+import { buildWorkoutExercises, useWorkout } from '../fitness/treinoEmAndamento';
+import { useActiveSession } from '../sessoes/activeSession';
 
 type Feed = FeedResponse;
 type GroupKey = 'morning' | 'afternoon' | 'night' | 'unscheduled';
@@ -77,6 +80,13 @@ export default function HojeScreen() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [workoutSheet, setWorkoutSheet] = useState(false);
+  const [selectedFichaId, setSelectedFichaId] = useState<string>();
+  const workout = useWorkout();
+  const startWorkout = workout.start;
+  const activeSession = useActiveSession();
+  const fichas = useFichas(workoutSheet);
+  const ultimo = useUltimoTreino(selectedFichaId);
   const delayedLoading = useDelayedFlag();
   const toggleCommitmentRef = useRef<(id: string, current: boolean) => void>(() => undefined);
 
@@ -192,6 +202,37 @@ export default function HojeScreen() {
     toggleCommitmentRef.current = (id, current) => void toggleCommitment(id, current);
   }, [toggleCommitment]);
 
+  useEffect(() => {
+    if (!selectedFichaId || !ultimo.data) return;
+    if (activeSession.session) {
+      toast.show({
+        message: 'Finalize o cronômetro atual antes de iniciar um treino.',
+        tone: 'info',
+      });
+      setTimeout(() => setSelectedFichaId(undefined), 0);
+      return;
+    }
+    void startWorkout({
+      fichaId: selectedFichaId,
+      titulo: fichas.data?.find((item) => item.id === selectedFichaId)?.titulo ?? 'Treino',
+      exercicios: buildWorkoutExercises(ultimo.data.exercicios),
+    }).then((started) => {
+      if (started) {
+        setSelectedFichaId(undefined);
+        setWorkoutSheet(false);
+        router.push('/treino/andamento' as never);
+      }
+    });
+  }, [
+    activeSession.session,
+    fichas.data,
+    router,
+    selectedFichaId,
+    toast,
+    ultimo.data,
+    startWorkout,
+  ]);
+
   if (feedQuery.isPending && delayedLoading) {
     return (
       <Screen>
@@ -231,6 +272,13 @@ export default function HojeScreen() {
       footer={<Fab label="Novo" onPress={() => setNewOpen(true)} />}
     >
       <ActiveSessionBanner />
+      <WorkoutHomeCard
+        active={workout.treino}
+        activeSeconds={workout.activeSeconds}
+        onPress={() =>
+          workout.treino ? router.push('/treino/andamento' as never) : setWorkoutSheet(true)
+        }
+      />
       <View style={styles.header}>
         <ScreenTitle
           title={`${feed.saudacao}, ${firstName}`}
@@ -311,6 +359,36 @@ export default function HojeScreen() {
         </View>
       </Sheet>
 
+      <Sheet visible={workoutSheet} title="Iniciar treino" onClose={() => setWorkoutSheet(false)}>
+        <View style={styles.newList}>
+          <NewRow
+            label="Treino livre"
+            category="FITNESS"
+            onPress={() => {
+              if (activeSession.session) {
+                toast.show({
+                  message: 'Finalize o cronômetro atual antes de iniciar um treino.',
+                  tone: 'info',
+                });
+                return;
+              }
+              setWorkoutSheet(false);
+              void workout.start({ titulo: 'Treino livre', exercicios: [] }).then((started) => {
+                if (started) router.push('/treino/andamento' as never);
+              });
+            }}
+          />
+          {(Array.isArray(fichas.data) ? fichas.data : []).map((ficha) => (
+            <NewRow
+              key={ficha.id}
+              label={`${ficha.letra} · ${ficha.titulo} · ${ficha.quantidadeExercicios} exercícios`}
+              category="FITNESS"
+              onPress={() => setSelectedFichaId(ficha.id)}
+            />
+          ))}
+        </View>
+      </Sheet>
+
       <Sheet visible={profileOpen} title="Perfil" onClose={() => setProfileOpen(false)}>
         <View style={styles.profile}>
           <View style={[styles.profileCircle, { backgroundColor: colors.accentSoft }]}>
@@ -326,6 +404,37 @@ export default function HojeScreen() {
         </View>
       </Sheet>
     </Screen>
+  );
+}
+
+function WorkoutHomeCard({
+  active,
+  activeSeconds,
+  onPress,
+}: {
+  active: TreinoEmAndamento | null;
+  activeSeconds: number;
+  onPress: () => void;
+}) {
+  return (
+    <Card onPress={onPress}>
+      <View style={styles.workoutCard}>
+        <CategoryIcon category="FITNESS" />
+        <View style={styles.workoutCopy}>
+          <Text variant="bodyStrong">{active ? 'Treino em andamento' : 'Seu treino'}</Text>
+          <Text variant="caption" tone="secondary">
+            {active
+              ? `Continuar treino · ${formatClock(activeSeconds)}`
+              : 'Organize suas séries e cargas'}
+          </Text>
+        </View>
+        <Button
+          label={active ? 'Continuar treino' : 'Iniciar treino'}
+          variant="text"
+          onPress={onPress}
+        />
+      </View>
+    </Card>
   );
 }
 
@@ -532,4 +641,6 @@ const styles = StyleSheet.create({
   },
   newList: { gap: spacing[1] },
   newRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  workoutCard: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  workoutCopy: { flex: 1, gap: spacing[1] },
 });

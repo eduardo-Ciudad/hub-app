@@ -3,10 +3,16 @@ import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { TipoSessao, UUID } from '../../api/types';
 import { getPendingCount } from './syncQueue';
+import { getActivityLock, setActivityLock } from '../activityLock';
+import {
+  calculateActiveSeconds as calculateTimedSeconds,
+  cappedActiveSeconds as capTimedSeconds,
+  MAX_ACTIVE_SECONDS as MAX_TIMED_SECONDS,
+} from './timing';
 
 const ACTIVE_KEY = '@hub/active-session';
 const FINISHED_KEY = '@hub/finished-session';
-export const MAX_ACTIVE_SECONDS = 12 * 60 * 60;
+export const MAX_ACTIVE_SECONDS = MAX_TIMED_SECONDS;
 
 export type ActiveSession = {
   id: UUID;
@@ -37,20 +43,12 @@ let hydration: Promise<void> | null = null;
 let hydrationGeneration = 0;
 let ticker: ReturnType<typeof setInterval> | null = null;
 
-function milliseconds(value: string) {
-  return new Date(value).getTime();
-}
-
 export function calculateActiveSeconds(session: ActiveSession, now = Date.now()) {
-  const pausedMilliseconds = session.pausas.reduce((total, pause) => {
-    const end = pause.fim ? milliseconds(pause.fim) : now;
-    return total + Math.max(0, end - milliseconds(pause.inicio));
-  }, 0);
-  return Math.max(0, Math.floor((now - milliseconds(session.inicio) - pausedMilliseconds) / 1000));
+  return calculateTimedSeconds(session, now);
 }
 
 function cappedActiveSeconds(session: ActiveSession, now = Date.now()) {
-  return Math.min(MAX_ACTIVE_SECONDS, calculateActiveSeconds(session, now));
+  return capTimedSeconds(session, now);
 }
 
 function notify() {
@@ -111,6 +109,7 @@ async function hydrate() {
   ]);
   if (generation !== hydrationGeneration) return;
   const session = raw ? (JSON.parse(raw) as ActiveSession) : null;
+  if (session) setActivityLock('session');
   snapshot = {
     session,
     activeSeconds: session ? cappedActiveSeconds(session) : 0,
@@ -153,6 +152,7 @@ export async function clearActiveSession() {
     AsyncStorage.removeItem(FINISHED_KEY),
   ]).then(() => undefined);
   await hydration;
+  if (getActivityLock() === 'session') setActivityLock(null);
   setSnapshot({ session: null, activeSeconds: 0, hydrated: true });
 }
 
@@ -170,6 +170,7 @@ export async function startActiveSession(input: {
   titulo?: string;
 }) {
   await ensureHydrated();
+  if (getActivityLock() === 'workout') return null;
   if (snapshot.session) return snapshot.session;
   const session: ActiveSession = {
     id: Crypto.randomUUID(),
@@ -179,6 +180,7 @@ export async function startActiveSession(input: {
     ...input,
   };
   await persist(session);
+  setActivityLock('session');
   setSnapshot({ session, activeSeconds: 0 });
   updateTicker();
   return session;
@@ -227,7 +229,7 @@ export async function finishActiveSession() {
   const finished: FinishedSession = {
     session,
     fim,
-    duracaoSegundos: cappedActiveSeconds(session, milliseconds(fim)),
+    duracaoSegundos: cappedActiveSeconds(session, new Date(fim).getTime()),
   };
   await AsyncStorage.setItem(FINISHED_KEY, JSON.stringify(finished));
   return finished;

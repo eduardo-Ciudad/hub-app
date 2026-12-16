@@ -52,6 +52,12 @@
         "projectId": "86c3c3e0-73d0-4125-8f87-05bde02e70ea"
       }
     },
-    "owner": "eduardo123c"
+    "owner": "eduardo123c",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/86c3c3e0-73d0-4125-8f87-05bde02e70ea"
+    }
   }
 }

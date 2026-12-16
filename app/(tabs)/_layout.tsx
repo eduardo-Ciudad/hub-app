@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { TabBar, useToast } from '../../src/components';
 import { ActiveSessionBanner } from '../../src/features/sessoes/ActiveSessionBanner';
 import { startSyncQueue } from '../../src/features/sessoes/syncQueue';
+import { TreinoBanner } from '../../src/features/fitness/TreinoBanner';
 
 export default function TabLayout() {
   const router = useRouter();
@@ -40,10 +41,12 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" />
         <Tabs.Screen name="atividades" />
+        <Tabs.Screen name="fitness" />
         <Tabs.Screen name="financeiro" />
         <Tabs.Screen name="rotina" />
       </Tabs>
       <ActiveSessionBanner />
+      <TreinoBanner />
       <TabBar
         activeRoute={pathname === '/' ? '/' : pathname}
         onNavigate={(route) => router.replace(route as never)}

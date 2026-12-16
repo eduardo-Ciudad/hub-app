@@ -10,6 +10,198 @@ export type TipoTransacao = 'ENTRADA' | 'SAIDA';
 export type TipoSessao = 'CORRIDA' | 'ACADEMIA' | 'OUTRO_TREINO' | 'ESTUDO';
 export type Modulo = 'FITNESS' | 'ESTUDO';
 
+export type GrupoMuscular =
+  | 'PEITO'
+  | 'DORSAIS'
+  | 'MEIO_COSTAS'
+  | 'LOMBAR'
+  | 'OMBROS'
+  | 'TRAPEZIO'
+  | 'BICEPS'
+  | 'TRICEPS'
+  | 'ANTEBRACO'
+  | 'ABDOMEN'
+  | 'QUADRICEPS'
+  | 'POSTERIOR_COXA'
+  | 'GLUTEOS'
+  | 'PANTURRILHA'
+  | 'ADUTORES'
+  | 'ABDUTORES'
+  | 'PESCOCO';
+
+export type Equipamento =
+  | 'BARRA'
+  | 'BARRA_W'
+  | 'HALTER'
+  | 'CABO'
+  | 'MAQUINA'
+  | 'PESO_CORPORAL'
+  | 'KETTLEBELL'
+  | 'ELASTICO'
+  | 'MEDICINE_BALL'
+  | 'BOLA_SUICA'
+  | 'ROLO'
+  | 'OUTRO';
+
+export type Exercicio = {
+  id: UUID;
+  nome: string;
+  nomeOriginal: string;
+  grupoMuscular: GrupoMuscular;
+  equipamento: Equipamento | null;
+  categoria: string;
+  imagens: string[];
+  instrucoes: string[];
+  proprio: boolean;
+};
+
+export type ExercicioResumo = {
+  id: UUID;
+  nome: string;
+  grupoMuscular: GrupoMuscular;
+  equipamento: Equipamento | null;
+  imagem: string | null;
+  ativo: boolean;
+};
+
+export type ExerciciosPage = {
+  itens: Exercicio[];
+  pagina: number;
+  tamanho: number;
+  total: number;
+};
+
+export type FichaResumo = {
+  id: UUID;
+  letra: string;
+  titulo: string;
+  descricao: string | null;
+  quantidadeExercicios: number;
+  gruposMusculares: GrupoMuscular[];
+};
+
+export type Ficha = {
+  id: UUID;
+  letra: string;
+  titulo: string;
+  descricao: string | null;
+  exercicios: ExercicioResumo[];
+};
+
+export type ExercicioRequest = {
+  nome: string;
+  grupoMuscular: GrupoMuscular;
+  equipamento?: Equipamento | null;
+};
+
+export type FichaRequest = {
+  letra: string;
+  titulo: string;
+  descricao?: string;
+  exercicioIds: UUID[];
+};
+
+export type UltimoTreino = {
+  fichaId: UUID;
+  exercicios: {
+    id: UUID;
+    nome: string;
+    grupoMuscular: GrupoMuscular;
+    imagem: string | null;
+    ultimaVez: Instant | null;
+    series: { numero: number; repeticoes: number; cargaKg: number | null }[];
+  }[];
+};
+
+export type TreinoSerie = {
+  repeticoes: number | string;
+  cargaKg: number | string | null;
+  feita: boolean;
+};
+export type TreinoEmAndamentoExercicio = {
+  id: UUID;
+  nome: string;
+  grupoMuscular: GrupoMuscular;
+  imagem: string | null;
+  ultimaVez?: Instant | null;
+  series: TreinoSerie[];
+};
+export type TreinoEmAndamento = {
+  id: UUID;
+  fichaId?: UUID;
+  titulo: string;
+  inicio: Instant;
+  pausas: { inicio: Instant; fim?: Instant }[];
+  status: 'running' | 'paused';
+  exercicios: TreinoEmAndamentoExercicio[];
+};
+export type TreinoSessaoRequest = {
+  id: UUID;
+  fichaId?: UUID;
+  compromissoId?: UUID;
+  inicio: Instant;
+  fim: Instant;
+  duracaoSegundos: number;
+  observacao?: string;
+  exercicios: { exercicioId: UUID; series: { repeticoes: number; cargaKg?: number }[] }[];
+};
+export type TreinoRealizado = {
+  sessaoId: UUID;
+  fichaId?: UUID;
+  fichaLetra?: string;
+  fichaTitulo?: string;
+  titulo: string;
+  inicio: Instant;
+  fim: Instant;
+  duracaoSegundos: number;
+  observacao?: string | null;
+  volumeKg: number;
+  exercicios: {
+    id: UUID;
+    nome: string;
+    grupoMuscular: GrupoMuscular;
+    imagem: string | null;
+    volumeKg: number;
+    series: { repeticoes: number; cargaKg: number | null }[];
+  }[];
+};
+
+export type TreinoResumo = {
+  mes: string;
+  treinos: number;
+  duracaoTotalSegundos: number;
+  series: number;
+  volumeKg: number;
+  comparacao: { treinos: number; volumeKg: number };
+  diasComTreino: string[];
+  porGrupo: { grupoMuscular: GrupoMuscular; series: number; volumeKg: number }[];
+  exercicios: {
+    id: UUID;
+    nome: string;
+    grupoMuscular: GrupoMuscular;
+    imagem: string | null;
+    vezes: number;
+    cargaMaximaKg: number | null;
+    forcaEstimadaKg: number | null;
+    variacaoForcaKg: number | null;
+    recorde: boolean;
+  }[];
+  recordes: { id: UUID; nome: string; forcaEstimadaKg: number; anteriorKg: number }[];
+};
+
+export type ExercicioEvolucao = {
+  id: UUID;
+  nome: string;
+  grupoMuscular: GrupoMuscular;
+  meses: {
+    mes: string;
+    vezes: number;
+    cargaMaximaKg: number | null;
+    forcaEstimadaKg: number | null;
+    volumeKg: number;
+  }[];
+};
+
 export type TokensResponse = {
   accessToken: string;
   refreshToken: string;

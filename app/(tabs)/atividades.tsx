@@ -32,6 +32,7 @@ import {
 import { parseDistance, sessionModule, sessionTitle } from '../../src/features/sessoes/utils';
 import { sessaoNova } from '../../src/navigation/routes';
 import { useTheme } from '../../src/theme/useTheme';
+import { ApiError, request } from '../../src/api/client';
 
 type Filter = 'ALL' | Modulo;
 
@@ -77,6 +78,21 @@ export default function ActivitiesScreen() {
     );
     setEditDistanceError(undefined);
     setEditError(undefined);
+  }
+
+  async function openActivity(session: SessaoResponse) {
+    if (session.tipo !== 'ACADEMIA') return openEditor(session);
+    try {
+      await request('GET', `/treinos/sessoes/${session.id}`);
+      router.push(`/treino/${session.id}` as never);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) openEditor(session);
+      else
+        toast.show({
+          message: error instanceof Error ? error.message : 'Não foi possível abrir o treino.',
+          tone: 'error',
+        });
+    }
   }
 
   async function saveEdit() {
@@ -190,7 +206,7 @@ export default function ActivitiesScreen() {
                       meta={`${formatTime(item.inicio)} · ${sessionTitle(item.tipo)}`}
                       action="hora"
                       hora={formatDuration(item.duracaoSegundos)}
-                      onPress={() => openEditor(item)}
+                      onPress={() => void openActivity(item)}
                     />
                   ))}
                 </View>

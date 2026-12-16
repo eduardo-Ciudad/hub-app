@@ -152,17 +152,18 @@ test('ProgressBar expõe valor acessível e percentual preenchido', async () => 
   );
 });
 
-test('TabBar renderiza quatro abas, marca a ativa e navega', async () => {
+test('TabBar renderiza cinco abas, marca a ativa e navega', async () => {
   const onNavigate = jest.fn();
   const { getAllByRole, getByRole } = await renderWithTheme(
     <TabBar activeRoute="/atividades" onNavigate={onNavigate} />,
   );
   const tabItems = getAllByRole('tab');
 
-  expect(tabItems).toHaveLength(4);
+  expect(tabItems).toHaveLength(5);
   expect(tabItems.map((tab) => tab.props.accessibilityState.selected)).toEqual([
     false,
     true,
+    false,
     false,
     false,
   ]);

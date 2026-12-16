@@ -9,6 +9,7 @@ import { Text } from './Text';
 export const tabs = [
   { label: 'Hoje', icon: 'sun', route: '/' },
   { label: 'Atividades', icon: 'timer', route: '/atividades' },
+  { label: 'Fitness', icon: 'dumbbell', route: '/fitness' },
   { label: 'Financeiro', icon: 'wallet', route: '/financeiro' },
   { label: 'Rotina', icon: 'repeat', route: '/rotina' },
 ] as const;
@@ -80,7 +81,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
   },
   item: {
-    minWidth: 64,
+    flex: 1,
+    minWidth: 0,
     minHeight: layout.touchMin,
     alignItems: 'center',
     justifyContent: 'center',

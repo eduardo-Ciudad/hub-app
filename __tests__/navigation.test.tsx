@@ -54,12 +54,12 @@ test('com sessão, a rota inicial é Hoje', async () => {
   await waitFor(() => expect(view.getByText('Bom dia, Eduardo')).toBeTruthy());
 });
 
-test('as quatro abas existem e Financeiro pode ser selecionada', async () => {
+test('as cinco abas existem e Financeiro pode ser selecionada', async () => {
   await setTokens(tokens);
   installNavigationFetch();
   const view = await renderRouter(appContext);
 
-  await waitFor(() => expect(view.getAllByRole('tab')).toHaveLength(4));
+  await waitFor(() => expect(view.getAllByRole('tab')).toHaveLength(5));
   await fireEvent.press(view.getByRole('tab', { name: 'Financeiro' }));
 
   expect(view.getAllByText('Financeiro')).toHaveLength(2);

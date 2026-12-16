@@ -44,3 +44,15 @@ export function formatKm(value: number | null) {
   if (value == null) return '—';
   return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value)} km`;
 }
+
+export function formatNumberPtBr(value: number, maximumFractionDigits = 2) {
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits }).format(value);
+}
+
+export function formatKg(value: number | null, fractionDigits = 2) {
+  return value == null ? '—' : `${formatNumberPtBr(value, fractionDigits)} kg`;
+}
+
+export function formatForce(value: number | null) {
+  return value == null ? '—' : `${formatNumberPtBr(value, 1)} kg`;
+}
