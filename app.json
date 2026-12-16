@@ -1,7 +1,8 @@
 {
   "expo": {
-    "name": "hub-app",
+    "name": "Hub",
     "slug": "hub-app",
+    "icon": "./assets/images/icon.png",
     "scheme": "hub",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,16 +11,47 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "br.com.ciudadlab.hub",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
+        "backgroundImage": "./assets/images/adaptive-icon-background.png",
+        "monochromeImage": "./assets/images/adaptive-icon-monochrome.png"
+      },
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
       "expo-font",
       "expo-router",
       "expo-secure-store",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F3EEE7",
+          "dark": {
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#0A1213"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "86c3c3e0-73d0-4125-8f87-05bde02e70ea"
+      }
+    },
+    "owner": "eduardo123c"
   }
 }
