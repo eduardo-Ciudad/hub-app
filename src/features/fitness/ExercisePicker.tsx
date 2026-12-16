@@ -91,6 +91,7 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
   const [group, setGroup] = useState<GrupoMuscular>();
   const [equipment, setEquipment] = useState<Equipamento>();
   const [selected, setSelected] = useState<string[]>(initialSelected);
+  const [selectedItems, setSelectedItems] = useState<Exercicio[]>([]);
   const [detailId, setDetailId] = useState<string>();
   const [createdItems, setCreatedItems] = useState<Exercicio[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -116,10 +117,18 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
     const timer = setTimeout(() => setDebounced(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
-  const toggle = (id: string) =>
-    setSelected((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
+  const toggle = (item: Exercicio) => {
+    setSelected((current) => {
+      if (current.includes(item.id)) {
+        setSelectedItems((selectedCurrent) =>
+          selectedCurrent.filter((selectedItem) => selectedItem.id !== item.id),
+        );
+        return current.filter((selectedId) => selectedId !== item.id);
+      }
+      setSelectedItems((selectedCurrent) => [...selectedCurrent, item]);
+      return [...current, item.id];
+    });
+  };
   const submitCreate = async () => {
     if (!createName.trim() || !createGroup) return;
     const created = await create.mutateAsync({
@@ -129,6 +138,7 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
     });
     setCreatedItems((current) => [...current, created]);
     setSelected((current) => [...current, created.id]);
+    setSelectedItems((current) => [...current, created]);
     setCreateOpen(false);
     setCreateName('');
     setCreateGroup(undefined);
@@ -187,6 +197,7 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
         </ScrollView>
         <ScrollView
           style={styles.results}
+          accessibilityLabel="Lista de exercícios"
           onScroll={({ nativeEvent }) => {
             if (
               nativeEvent.layoutMeasurement.height + nativeEvent.contentOffset.y >=
@@ -203,7 +214,7 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
               key={item.id}
               item={item}
               selected={selected.includes(item.id)}
-              onPress={() => toggle(item.id)}
+              onPress={() => toggle(item)}
               onInfo={() => setDetailId(item.id)}
             />
           ))}
@@ -217,7 +228,10 @@ function ExercisePickerContent({ visible, initialSelected, onClose, onAdd }: Pro
         <Button
           label={`${selected.length} selecionados`}
           onPress={() => {
-            onAdd(items.filter((item) => selected.includes(item.id)));
+            const known = new Map(
+              [...selectedItems, ...items].map((item) => [item.id, item] as const),
+            );
+            onAdd(selected.map((id) => known.get(id)).filter((item): item is Exercicio => !!item));
             onClose();
           }}
           disabled={!selected.length}
