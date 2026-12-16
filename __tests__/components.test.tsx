@@ -15,6 +15,10 @@ import { getTheme } from '../src/theme/theme';
 import { rgbaFromHex } from '../src/theme/tokens';
 import { addMonths, currentMonth, formatMonth } from '../src/lib/dates';
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 const renderWithTheme = async (ui: React.ReactElement) =>
   render(
     <SafeAreaProvider
@@ -164,6 +168,18 @@ test('TabBar renderiza quatro abas, marca a ativa e navega', async () => {
   ]);
   await fireEvent.press(getByRole('tab', { name: 'Rotina' }));
   expect(onNavigate).toHaveBeenCalledWith('/rotina');
+});
+
+test('TabBar usa o glass.chrome do tema ativo como background', async () => {
+  jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
+  const { getAllByRole } = await renderWithTheme(
+    <TabBar activeRoute="/atividades" onNavigate={jest.fn()} />,
+  );
+  const root = getAllByRole('tab')[0].parent;
+
+  expect(ReactNative.StyleSheet.flatten(root?.props.style).backgroundColor).toBe(
+    getTheme('dark').colors.glass.chrome,
+  );
 });
 
 test('MonthSwitcher mostra o mês atual e controla a navegação', async () => {
